@@ -43,7 +43,10 @@ const SHOTS_DIR = join(ROOT, 'screenshots');
 const LIGHT_THEME = 'open-drop-light';
 const BASE_PATH = '/open.drop';
 
-const PAGES = [{ path: '/', name: 'home' }];
+const PAGES = [
+  { path: '/', name: 'home' },
+  { path: '/downloads/', name: 'downloads' },
+];
 
 const VIEWPORT = { width: 1600, height: 900 }; // 16:9
 
