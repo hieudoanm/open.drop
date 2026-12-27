@@ -326,6 +326,7 @@ fn router(state: Arc<AppState>) -> Router {
         .with_state(state)
 }
 
+#[derive(Debug)]
 struct ApiError {
     status: StatusCode,
     message: String,
@@ -649,7 +650,6 @@ async fn download_handler(
     let file = tokio::fs::File::open(&target)
         .await
         .map_err(|e| io_error("open download", e))?;
-    state.stats.active_downloads.fetch_add(1, Ordering::Relaxed);
     state
         .stats
         .downloaded_bytes
@@ -753,9 +753,10 @@ mod tests {
 
     #[test]
     fn treats_absolute_input_as_relative() {
-        let root = Path::new("/tmp/open-drop-test");
-        let path = safe_join(root, "/photos/cat.jpg").unwrap();
-        assert!(path.starts_with(root));
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path().canonicalize().unwrap();
+        let path = safe_join(&root, "/photos/cat.jpg").unwrap();
+        assert!(path.starts_with(&root));
     }
 
     #[test]

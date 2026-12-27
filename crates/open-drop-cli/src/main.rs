@@ -44,7 +44,7 @@ fn main() {
         token,
         readonly: args.readonly,
     };
-    let mut server = match start_server(config) {
+    let server = match start_server(config) {
         Ok(server) => server,
         Err(error) => {
             eprintln!("open-drop: {error}");

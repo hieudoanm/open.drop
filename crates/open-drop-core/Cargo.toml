@@ -11,7 +11,6 @@ tokio = { version = "=1.55.0", features = ["full"] }
 serde = { version = "=1.0.230", features = ["derive"] }
 serde_json = "=1.0.157"
 rand = "=0.10.5"
-qrcode = "=0.15.0"
 mime_guess = "=2.0.5"
 tokio-util = { version = "=0.7.20", features = ["io"] }
 futures-util = "=0.3.34"

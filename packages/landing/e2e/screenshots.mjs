@@ -43,11 +43,7 @@ const SHOTS_DIR = join(ROOT, 'screenshots');
 const LIGHT_THEME = 'open-drop-light';
 const BASE_PATH = '/open.drop';
 
-const PAGES = [
-  { path: '/', name: 'home' },
-  { path: '/info', name: 'info' },
-  { path: '/status', name: 'status' },
-];
+const PAGES = [{ path: '/', name: 'home' }];
 
 const VIEWPORT = { width: 1600, height: 900 }; // 16:9
 
@@ -142,10 +138,23 @@ try {
       (t) => document.documentElement.setAttribute('data-theme', t),
       LIGHT_THEME
     );
-    await page.waitForTimeout(400); // fonts/animations settle
+    // scroll through the page so scroll-reveal animations trigger,
+    // then return to the top before capturing
+    await page.evaluate(async () => {
+      const step = window.innerHeight * 0.6;
+      for (let y = 0; y < document.body.scrollHeight; y += step) {
+        window.scrollTo(0, y);
+        await new Promise((r) => setTimeout(r, 120));
+      }
+      window.scrollTo(0, 0);
+    });
+    await page.waitForTimeout(500); // fonts/animations settle
     const file = `${String(i).padStart(2, '0')}-${name}.png`;
     await page.screenshot({ path: join(SHOTS_DIR, file) });
     console.log(`saved screenshots/${file} (${url})`);
+    const fullFile = `${String(i).padStart(2, '0')}-${name}-full.png`;
+    await page.screenshot({ path: join(SHOTS_DIR, fullFile), fullPage: true });
+    console.log(`saved screenshots/${fullFile} (${url})`);
   }
 
   await browser.close();
