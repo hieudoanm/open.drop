@@ -1,0 +1,4 @@
+Project: OpenDrop
+Author: Hieu Doan
+Source: https://github.com/hieudoanm/open.drop
+License: MIT

@@ -1,0 +1,15 @@
+[package]
+name = "open-drop-cli"
+version = "0.0.1"
+edition = "2024"
+description = "OpenDrop LAN file transfer command line server"
+license = "MIT"
+
+[[bin]]
+name = "open-drop"
+path = "src/main.rs"
+
+[dependencies]
+open-drop-core = { path = "../open-drop-core" }
+clap = { version = "=4.6.10", features = ["derive", "env"] }
+qrcode = "=0.15.0"

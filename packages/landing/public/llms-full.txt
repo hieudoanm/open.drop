@@ -1,0 +1,33 @@
+# OpenDrop — expanded reference
+
+## Direct answers
+
+### What is OpenDrop?
+
+OpenDrop is a native macOS drag-and-drop shelf written in Rust. Park files
+mid-drag on the shelf, navigate freely, then drop them into the destination.
+
+### Does OpenDrop upload my files?
+
+No. OpenDrop is local-only. Staged items stay on the device, and the app has
+no accounts, analytics, cloud sync or telemetry upload.
+
+### How do I run OpenDrop on macOS?
+
+Clone the repository, enter `packages/apps/desktop/rune`, and run
+`cargo run --release`. The native binary starts the shelf window.
+
+### Is OpenDrop built with Electron or a webview?
+
+No. The desktop app uses Rust with the native Rune UI framework. It does not
+embed Chromium, Electron, Tauri or another browser shell.
+
+### What happens to shelf items when I quit?
+
+Shelf contents persist across restarts. Reopen the app and the staged items
+are still there until you drag them out or clear the shelf.
+
+## Links
+
+- Source: https://github.com/hieudoanm/open.drop
+- Site: https://hieudoanm.github.io/open.drop/
