@@ -52,6 +52,7 @@ make assets
 - The desktop UI uses Rune + rune-kit only. Do not introduce egui, Tauri or a
   webview shell. File copying and other blocking work must not run on the UI
   thread in production.
+- Use flat solid fills in product UI; do not use decorative gradients.
 - `open-drop-cli` and the Rune controller are thin shells; never duplicate
   server, protocol or filesystem-security logic outside `open-drop-core`.
 - Keep `output: "export"` enabled; production landing `basePath` is `/open.drop`.

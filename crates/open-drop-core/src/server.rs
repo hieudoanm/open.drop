@@ -25,6 +25,8 @@ use tokio_util::io::ReaderStream;
 use crate::logging::TransferLogger;
 
 const INDEX_HTML: &str = include_str!("../static/index.html");
+const STYLES_CSS: &str = include_str!("../static/styles.css");
+const SCRIPTS_JS: &str = include_str!("../static/scripts.js");
 const MAX_AUTH_FAILURES: usize = 10;
 const AUTH_WINDOW_SECONDS: u64 = 60;
 
@@ -402,6 +404,8 @@ async fn request_log(
 fn router(state: Arc<AppState>) -> Router {
     Router::new()
         .route("/", get(index_handler))
+        .route("/styles.css", get(styles_handler))
+        .route("/scripts.js", get(scripts_handler))
         .route("/api/health", get(health_handler))
         .route("/api/info", get(info_handler))
         .route("/api/list", get(list_handler))
@@ -577,6 +581,25 @@ async fn index_handler() -> Response {
     (
         [(header::CONTENT_TYPE, "text/html; charset=utf-8")],
         INDEX_HTML,
+    )
+        .into_response()
+}
+
+async fn styles_handler() -> Response {
+    (
+        [(header::CONTENT_TYPE, "text/css; charset=utf-8")],
+        STYLES_CSS,
+    )
+        .into_response()
+}
+
+async fn scripts_handler() -> Response {
+    (
+        [(
+            header::CONTENT_TYPE,
+            "application/javascript; charset=utf-8",
+        )],
+        SCRIPTS_JS,
     )
         .into_response()
 }

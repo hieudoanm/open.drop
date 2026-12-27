@@ -1,6 +1,8 @@
 use std::sync::atomic::Ordering;
 
-use rune::{Align, Color, El, ScrollSpec, SurfaceFit, TextStyle, col, el, row, text};
+use rune::{
+    Align, Color, El, ScrollSpec, Shape, SurfaceFit, TextStyle, canvas, col, el, row, text,
+};
 use rune_kit::{Button, ButtonVariant, ControlSize, Field, Kit, TextInput};
 
 use crate::control;
@@ -17,10 +19,6 @@ fn card(children: Vec<El>, k: &Kit) -> El {
         .gap(12.0)
         .padding(16.0)
         .fill(k.c.layer_01)
-        .gradient(
-            theme::with_alpha(k.c.layer_01, 0.97),
-            theme::with_alpha(k.c.bg_deep, 0.98),
-        )
         .border(1.0, k.c.border_muted)
         .radius(16.0)
         .clip_rounded(16.0)
@@ -77,17 +75,19 @@ fn format_bytes(bytes: u64) -> String {
     }
 }
 
+const LOGO_PATH: &str = "M174,47.75a254.19,254.19,0,0,0-41.45-38.3,8,8,0,0,0-9.18,0A254.19,254.19,0,0,0,82,47.75C54.51,79.32,40,112.6,40,144a88,88,0,0,0,176,0C216,112.6,201.49,79.32,174,47.75ZM128,216a72.08,72.08,0,0,1-72-72c0-57.23,55.47-105,72-118,16.53,13,72,60.75,72,118A72.08,72.08,0,0,1,128,216Zm55.89-62.66a57.6,57.6,0,0,1-46.56,46.55A8.75,8.75,0,0,1,136,200a8,8,0,0,1-1.32-15.89c16.57-2.79,30.63-16.85,33.44-33.45a8,8,0,0,1,15.78,2.68Z";
+
 fn logo(_k: &Kit) -> El {
-    el().size(42.0, 42.0)
+    let glyph = Shape::new().fill_svg(LOGO_PATH, Color::BLACK);
+    col()
+        .size(42.0, 42.0)
         .center()
-        .fill(theme::accent())
-        .gradient(theme::accent_hot(), theme::accent())
+        .fill(Color::WHITE)
         .radius(12.0)
-        .shadow(0.0, 18.0, theme::with_alpha(theme::accent(), 0.34))
         .child(
-            text("↓")
-                .font(TextStyle::new(19.0, 700.0))
-                .color(Color::WHITE),
+            canvas(glyph.view_box(256.0, 256.0))
+                .key("mark")
+                .size(30.0, 30.0),
         )
 }
 
@@ -214,6 +214,10 @@ fn form_card(s: &State, k: &Kit) -> El {
                     "Start sharing"
                 })
                 .variant(ButtonVariant::Submit)
+                .skin_with(|mut skin| {
+                    skin.sheen = None;
+                    skin
+                })
                 .on_press(|s: &mut State, _: &mut rune::Tx| control::toggle_server(s))
                 .build(k)
                 .grow(1.4)
@@ -414,6 +418,7 @@ pub fn view(s: &State, k: &Kit) -> El {
         .fill(k.c.page)
         .padding(18.0)
         .gap(16.0)
+        .child(el().h(14.0))
         .child(header(s, k))
         .child(
             el().w_full()

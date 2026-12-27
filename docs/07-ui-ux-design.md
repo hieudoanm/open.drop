@@ -2,7 +2,8 @@
 
 ## Desktop controller
 
-The controller uses a quiet Linear-inspired card layout in light and dark:
+The controller uses a quiet Linear-inspired card layout in light and dark. Panels,
+buttons and brand marks use flat solid fills rather than decorative gradients:
 
 - Header: product identity, sharing state and theme toggle.
 - Drop target: large, first and visually obvious. Hover feedback uses the
@@ -16,9 +17,10 @@ The default flow is intentionally short: drop files → sharing starts → scan 
 
 ## Browser client
 
-The embedded web UI is a single static HTML file with no external assets. It
-must be legible on narrow mobile screens, expose upload/download actions
-clearly and keep token handling local to the browser session.
+The embedded web UI is static HTML, CSS and JavaScript served locally by the
+server with no third-party assets. It must be legible on narrow mobile
+screens, expose upload/download actions clearly and keep token handling local
+to the browser session.
 
 ## Accessibility
 

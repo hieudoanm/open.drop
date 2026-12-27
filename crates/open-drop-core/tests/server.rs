@@ -103,6 +103,52 @@ fn readonly_rejects_writes() {
     server.stop();
 }
 
+#[test]
+fn serves_split_browser_ui_assets() {
+    let temp = tempfile::tempdir().unwrap();
+    let mut server = start_server(ServerConfig {
+        root: temp.path().to_path_buf(),
+        bind: IpAddr::from([127, 0, 0, 1]),
+        port: 0,
+        token: "test-token".into(),
+        readonly: false,
+        logger: None,
+    })
+    .unwrap();
+
+    let (status, html) = request(server.port(), "GET", "/", b"");
+    assert_eq!(status, 200);
+    assert!(html.contains(r#"<link rel="stylesheet" href="/styles.css" />"#));
+    assert!(html.contains(r#"<script src="/scripts.js" defer></script>"#));
+    assert!(!html.contains("<style>"));
+    assert!(!html.contains("const $ ="));
+
+    let (status, css) = request(server.port(), "GET", "/styles.css", b"");
+    assert_eq!(status, 200);
+    assert!(css.contains(":root"));
+    assert!(css.contains("background: var(--accent-2);"));
+    assert!(!css.contains("gradient"));
+
+    let (status, js) = request(server.port(), "GET", "/scripts.js", b"");
+    assert_eq!(status, 200);
+    assert!(js.contains("const $ ="));
+    assert!(js.contains("droppedFiles"));
+
+    let (_, headers) = request_status_and_headers(server.port(), "/styles.css");
+    assert!(
+        headers
+            .to_ascii_lowercase()
+            .contains("content-type: text/css")
+    );
+    let (_, headers) = request_status_and_headers(server.port(), "/scripts.js");
+    assert!(
+        headers
+            .to_ascii_lowercase()
+            .contains("content-type: application/javascript")
+    );
+    server.stop();
+}
+
 fn request_status_and_headers(port: u16, path: &str) -> (u16, String) {
     let mut stream = TcpStream::connect(("127.0.0.1", port)).unwrap();
     let head = format!(

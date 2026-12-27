@@ -29,7 +29,9 @@ println!("serving {} on {}", server.root().display(), server.port());
 
 | Route               | Auth  | Purpose                                             |
 | ------------------- | ----- | --------------------------------------------------- |
-| `GET /`             | —     | Embedded single-page web UI (`static/index.html`)   |
+| `GET /`             | —     | Embedded browser UI (`static/index.html`)           |
+| `GET /styles.css`   | —     | Embedded browser UI stylesheet                      |
+| `GET /scripts.js`   | —     | Embedded browser UI script                          |
 | `GET /api/health`   | —     | Liveness probe (the only unauthenticated API route) |
 | `GET /api/info`     | token | Server metadata + `TransferStats` snapshot          |
 | `GET /api/list`     | token | List the shared folder tree                         |

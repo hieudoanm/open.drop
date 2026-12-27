@@ -28,9 +28,9 @@ cargo fmt -- --check
 - Path safety is non-negotiable: request paths resolve inside the canonicalized
   root and `..` traversal is rejected. Any new filesystem route must go through
   the same normalization.
-- The embedded web UI is a single static file (`static/index.html`,
-  `include_str!`) with no build step and no external assets — it must work
-  offline on a bare LAN.
+- The embedded web UI is static `index.html`/`styles.css`/`scripts.js`
+  embedded with `include_str!`, with no build step and no third-party assets — it
+  must work offline on a bare LAN.
 - Streaming, not buffering: uploads/downloads flow through `ReaderStream`/
   `AsyncWrite` so multi-GB files never sit in memory. `TransferStats` counters
   stay atomic and lock-free.

@@ -26,5 +26,5 @@ ImageMagick when available to produce `favicon.ico`.
 ## Conventions
 
 - Edit SVG sources, never generated PNGs.
-- The glyph is the Phosphor `PiGauge` icon used by the web UI.
+- The glyph is the Phosphor `PiDrop` icon used by the web UI.
 - Keep the brand monochrome: black/white surfaces with gray secondary text.

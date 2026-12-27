@@ -15,9 +15,9 @@ code using unicode half-blocks.
 
 ## Browser transfer client
 
-The server embeds a dependency-free single-page UI. Clients can browse the
-shared tree, download files, upload files back, create folders and delete
-entries when write access is enabled.
+The server embeds a dependency-free browser UI split into local HTML, CSS and
+JavaScript assets. Clients can browse the shared tree, download files, upload
+files back, create folders and delete entries when write access is enabled.
 
 ## Read-only mode
 
