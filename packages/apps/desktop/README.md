@@ -3,13 +3,14 @@
 Desktop implementations of the OpenDrop controller. Each subdirectory is a
 standalone native app sharing one job: host the LAN transfer server from
 [`crates/open-drop-core`](../../../../crates/open-drop-core/), present the
-pairing URL/QR, and expose start/stop plus transfer stats in a native interface.
+pairing URL/QR, accept drag-and-drop files/folders, and expose start/stop plus
+transfer stats in a native interface.
 
 ## Clients
 
 | Path            | Toolkit                                                     | Platform                          | Binary              |
 | --------------- | ----------------------------------------------------------- | --------------------------------- | ------------------- |
-| [`rune`](rune/) | Rust + [Rune](https://github.com/anomalyco/rune) / rune-kit | macOS 14+ (Windows builds via CI) | `open-drop-desktop` |
+| [`rune`](rune/) | Rust + [Rune](https://github.com/anomalyco/rune) / rune-kit | Linux, macOS 14+, Windows | `open-drop-desktop` |
 
 ## Why standalone crates
 

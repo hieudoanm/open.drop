@@ -1,8 +1,24 @@
-# 10 — Implementation Plan
+# 10 — Implementation plan
 
-1. Scaffold repository infrastructure (done).
-2. Implement the pure shelf engine with persistence.
-3. Wire macOS drag-and-drop in the platform layer.
-4. Build the shelf UI in Rune.
-5. Implement the landing site.
-6. Release packaging and GitHub Pages deployment.
+## Completed foundation
+
+1. Shared `open-drop-core` axum server with embedded browser UI.
+2. Token auth, throttling, security headers, traversal rejection, streaming
+   file I/O and read-only mode.
+3. Thin `open-drop-server` CLI with pairing URL and terminal QR.
+4. Native Rune controller with server lifecycle, QR card, statistics and
+   light/dark theme.
+5. Desktop drag-and-drop import, including recursive folders, collision-safe
+   names, background copying and auto-start.
+6. Headless desktop screenshots in light/dark stopped/sharing states.
+7. Landing downloads copy for desktop and CLI artifacts.
+
+## Remaining hardening
+
+1. Publish and validate release artifacts on real Linux and Windows machines.
+2. Add richer browser UI tests for upload error states and large-file progress.
+3. Consider pause/resume or checksums for very large transfers.
+4. Consider optional TLS/internet-sharing mode only as a separate explicit
+   security design; keep the default LAN-only.
+5. Consider native mobile share-sheet extensions if browser-first usage proves
+   insufficient.

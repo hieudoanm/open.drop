@@ -2,14 +2,24 @@
 
 ## Functional
 
-- F1: accept files/folders dropped onto the shelf during any system drag.
-- F2: allow dragging items out of the shelf into any drop target.
-- F3: batch multiple items; reorder and remove individual items.
-- F4: persist shelf contents across app restarts.
-- F5: clear-all action with confirmation.
+- F1: start/stop a LAN transfer server rooted at a user-selected folder.
+- F2: accept files and folders dropped onto the desktop controller, copy them
+  recursively into the shared folder, and auto-start sharing when stopped.
+- F3: display a pairing URL and QR code containing a random token.
+- F4: serve a browser UI that works offline on the LAN.
+- F5: list, download, upload, create folders and delete entries through the
+  browser UI, subject to read-only mode.
+- F6: stream large files rather than buffering whole files in memory.
+- F7: provide a CLI server for headless or terminal-first use.
+- F8: target Linux, macOS and Windows for the controller/CLI; target mobile
+  and desktop browsers as clients.
 
 ## Non-functional
 
-- NF1: local-only — no network access, analytics or telemetry.
-- NF2: native performance — no embedded browser runtime.
-- NF3: light and dark themes following the system appearance.
+- NF1: local-only — no cloud relay, accounts, analytics, telemetry or internet
+  dependency.
+- NF2: native controller performance — no embedded browser shell.
+- NF3: path traversal resistance and constant-time token verification.
+- NF4: light and dark desktop interface; reproducible headless screenshots.
+- NF5: deterministic builds pinned through lockfiles and exact dependency
+  versions where practical.

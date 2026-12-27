@@ -17,7 +17,7 @@ Rules for working in `assets/`.
 ## Conventions
 
 - Brand glyphs must come from `react-icons/pi` (Phosphor), currently
-  `PiGauge`; do not hand-draw replacement glyphs.
+  `PiDrop`; do not hand-draw replacement glyphs.
 - Keep the identity monochrome. Gray is allowed for secondary text only.
 - After changing an SVG, regenerate PNGs and run `sync-assets.sh` so the
   landing `public/` assets stay in sync.

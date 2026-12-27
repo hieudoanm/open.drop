@@ -1,14 +1,42 @@
 # Usage
 
-## Install
+## Desktop drag-and-drop
+
+1. Open OpenDrop.
+2. Choose the folder to share (the default is `~/Downloads/OpenDrop` when
+   available).
+3. Drag files or folders onto the large drop target.
+4. Scan the QR code from another device on the same Wi-Fi.
+5. Download the files in the browser UI.
+
+Dropping while stopped starts the server automatically. Dropped folders are
+copied recursively. Name collisions receive a numeric suffix instead of
+overwriting existing files.
+
+## Phone/tablet back to desktop
+
+Open the pairing URL in the mobile browser and use Upload. Files are written
+directly into the desktop shared folder.
+
+## Browser controls
+
+The browser UI can browse folders, download files, upload files, create
+folders and delete entries. Read-only mode disables the mutation actions.
+
+## CLI
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/hieudoanm/open.drop/master/scripts/install.sh | bash
+open-drop-server                      # share ~/Downloads/OpenDrop on port 8734
+open-drop-server --dir ./drop --port 9000
+open-drop-server --readonly
+open-drop-server --bind 127.0.0.1     # local-only testing
 ```
 
-## Use the shelf
+Open the printed URL or scan the terminal QR code from another device.
+`OPEN_DROP_TOKEN` can supply the token; otherwise a random one is generated.
 
-1. Start dragging files in Finder.
-2. Drop them onto the OpenDrop shelf to park them.
-3. Navigate to the destination window or app.
-4. Drag the items out of the shelf.
+## Safety
+
+Use OpenDrop on trusted networks only. The pairing token is the capability
+that protects the shared folder; anyone with the full URL can access the
+server while it is running.

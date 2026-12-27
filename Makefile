@@ -1,11 +1,22 @@
-.PHONY: all check rune-check landing-check assets install release clean \
-	rune-fmt rune-clippy rune-test landing-format landing-lint landing-typecheck \
-	landing-test landing-build
+.PHONY: all check rust-check rune-check landing-check assets install release clean \
+	rust-fmt rust-clippy rust-test rune-fmt rune-clippy rune-test landing-format \
+	landing-lint landing-typecheck landing-test landing-build
 
 RUNE_DIR := packages/apps/desktop/rune
 LANDING_DIR := packages/landing
 
 all: check
+
+rust-fmt:
+	cargo fmt --all -- --check
+
+rust-clippy:
+	cargo clippy --workspace --all-targets -- -D warnings
+
+rust-test:
+	cargo test --workspace
+
+rust-check: rust-fmt rust-clippy rust-test
 
 rune-fmt:
 	cd $(RUNE_DIR) && cargo fmt -- --check
@@ -39,7 +50,7 @@ assets:
 	./assets/svg-to-png.sh
 	./assets/sync-assets.sh
 
-check: rune-check landing-check
+check: rust-check rune-check landing-check
 
 install:
 	./scripts/install-local.sh
