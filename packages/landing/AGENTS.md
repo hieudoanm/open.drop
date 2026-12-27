@@ -19,7 +19,7 @@ pnpm run test:coverage  # vitest, 80% thresholds
 
 - `src/app/layout.tsx` — metadata, fonts, theme init, JSON-LD, and the global
   `Navbar`/`Footer` (all content passed as props).
-- `src/app/page.tsx` — marketing content: hero with shelf preview, features,
+- `src/app/page.tsx` — marketing content: hero with desktop-controller screenshot, features,
   install terminal, FAQ with structured data, CTA.
 - `src/app/{manifest,robots,sitemap}.ts` — metadata routes (force-static).
 - `src/components/molecules/` — shared components (`Navbar`, `Hero`, `Features`,

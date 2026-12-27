@@ -1,4 +1,5 @@
 import type { Metadata, NextPage } from 'next';
+import Image from 'next/image';
 import type { FC } from 'react';
 import {
   PiArrowsOutCardinal,
@@ -133,10 +134,13 @@ const AppPreview: FC = () => (
         OpenDrop — native desktop controller
       </span>
     </div>
-    <img
+    <Image
       src={`${BASE}/desktop.png`}
       alt="OpenDrop desktop window with a drag-and-drop target, pairing QR code and transfer statistics"
+      width={980}
+      height={740}
       className="block h-auto w-full"
+      priority
     />
   </div>
 );

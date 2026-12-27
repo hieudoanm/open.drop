@@ -49,17 +49,6 @@ const DESKTOP: DownloadCell[] = [
   {
     name: 'Linux',
     icon: PiLinuxLogo,
-    desc: 'x86_64 Linux — raw executable.',
-    assets: [
-      {
-        label: 'Executable',
-        href: `${RELEASES}/open-drop-x86_64-unknown-linux-gnu`,
-      },
-    ],
-  },
-  {
-    name: 'Linux',
-    icon: PiLinuxLogo,
     desc: 'x86_64 GNU/Linux — Wayland and X11.',
     assets: [
       {

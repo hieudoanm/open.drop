@@ -6,47 +6,70 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 RUNE_DIR="$REPO_ROOT/packages/apps/desktop/rune"
 INSTALL_DIR="${INSTALL_DIR:-$HOME/.local/bin}"
 APP_NAME="OpenDrop"
-BIN="open-drop"
+DESKTOP_BIN="open-drop-desktop"
+INSTALL_DESKTOP_BIN="open-drop"
+SERVER_BIN="open-drop-server"
 
 usage() {
-  cat <<'EOF'
-Usage: install-local.sh [--app|--binary]
+  cat <<'USAGE'
+Usage: install-local.sh [--app|--binary|--server]
 
-  --app     Build and install OpenDrop.app on macOS (default)
-  --binary  Build the raw open-drop executable and install it into
+  --app     Build and install OpenDrop.app on macOS (default on macOS)
+  --binary  Build the native controller and install it as `open-drop` in
             INSTALL_DIR (default ~/.local/bin)
-EOF
+  --server  Build the CLI server and install it as `open-drop-server` in
+            INSTALL_DIR (default ~/.local/bin)
+USAGE
 }
 
-MODE="app"
+MODE=""
 for arg in "$@"; do
   case "$arg" in
     --app) MODE="app" ;;
     --binary) MODE="binary" ;;
+    --server) MODE="server" ;;
     -h|--help) usage; exit 0 ;;
     *) echo "unknown option: $arg" >&2; usage >&2; exit 2 ;;
   esac
 done
+if [ -z "$MODE" ]; then
+  if [ "$(uname -s)" = "Darwin" ]; then MODE="app"; else MODE="binary"; fi
+fi
 
 command -v cargo >/dev/null 2>&1 || {
   echo "cargo not found; install Rust from https://rustup.rs" >&2
   exit 1
 }
 
+case "$(uname -s)" in
+  MINGW*|MSYS*|CYGWIN*) EXE=".exe" ;;
+  *) EXE="" ;;
+esac
+
 install_binary() {
-  (cd "$RUNE_DIR" && cargo build --release)
+  (cd "$RUNE_DIR" && cargo build --release --locked)
   mkdir -p "$INSTALL_DIR"
-  install -m 0755 "$RUNE_DIR/target/release/$BIN" "$INSTALL_DIR/$BIN"
-  echo "OpenDrop installed to $INSTALL_DIR/$BIN"
+  install -m 0755 "$RUNE_DIR/target/release/$DESKTOP_BIN$EXE" "$INSTALL_DIR/$INSTALL_DESKTOP_BIN$EXE" 2>/dev/null \
+    || cp "$RUNE_DIR/target/release/$DESKTOP_BIN$EXE" "$INSTALL_DIR/$INSTALL_DESKTOP_BIN$EXE"
+  echo "OpenDrop installed to $INSTALL_DIR/$INSTALL_DESKTOP_BIN$EXE"
 }
+
+install_server() {
+  (cd "$REPO_ROOT" && cargo build --release --locked -p open-drop-cli)
+  mkdir -p "$INSTALL_DIR"
+  install -m 0755 "$REPO_ROOT/target/release/$SERVER_BIN$EXE" "$INSTALL_DIR/$SERVER_BIN$EXE" 2>/dev/null \
+    || cp "$REPO_ROOT/target/release/$SERVER_BIN$EXE" "$INSTALL_DIR/$SERVER_BIN$EXE"
+  echo "open-drop-server installed to $INSTALL_DIR/$SERVER_BIN$EXE"
+}
+
+if [ "$MODE" = "server" ]; then
+  install_server
+  exit 0
+fi
 
 if [ "$MODE" = "binary" ] || [ "$(uname -s)" != "Darwin" ]; then
   install_binary
   exit 0
-fi
-
-if [ ! -f "$RUNE_DIR/assets/OpenDrop.icns" ]; then
-  "$RUNE_DIR/scripts/generate-icon.sh"
 fi
 
 "$RUNE_DIR/scripts/package-app.sh"
