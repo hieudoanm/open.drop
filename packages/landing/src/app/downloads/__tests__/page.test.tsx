@@ -35,11 +35,23 @@ describe('downloads page', () => {
     expect(html).toContain(`${RELEASES}/open-drop-x86_64-pc-windows-msvc.exe`);
     expect(html).toContain(`${RELEASES}/open-drop-aarch64-pc-windows-msvc.exe`);
     expect(html).toContain(`${RELEASES}/open-drop-x86_64-unknown-linux-gnu`);
+    expect(html).toContain(
+      `${RELEASES}/open-drop-server-x86_64-unknown-linux-gnu`
+    );
+    expect(html).toContain(`${RELEASES}/open-drop-server-aarch64-apple-darwin`);
+    expect(html).toContain(
+      `${RELEASES}/open-drop-server-x86_64-pc-windows-msvc.exe`
+    );
   });
 
   it('offers a linux binary', () => {
     expect(html).toContain('Linux');
     expect(html).toContain('x86_64 binary');
+  });
+
+  it('renders the command-line section', () => {
+    expect(html).toContain('Command line</h2>');
+    expect(html).toContain('open-drop-server');
   });
 
   it('ships the install script panel', () => {
