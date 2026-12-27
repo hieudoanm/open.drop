@@ -13,7 +13,7 @@ import type { DownloadCell } from '@/components/templates/DownloadsTemplate';
 export const metadata: Metadata = {
   title: 'Downloads',
   description:
-    'Download OpenDrop — the native macOS drag-and-drop file shelf — for Apple Silicon and Intel Macs, or Windows.',
+    'Download OpenDrop — native LAN file transfer for your desktop — for Apple Silicon and Intel Macs, or Windows.',
   alternates: { canonical: '/downloads/' },
 };
 
@@ -72,7 +72,7 @@ const DESKTOP: DownloadCell[] = [
 const Downloads: FC = () => (
   <DownloadsTemplate
     title="Download OpenDrop"
-    tagline="Native desktop app — a drag-and-drop file shelf that keeps your files exactly where you dropped them."
+    tagline="Native desktop app — share a folder on your network and pair any device with a QR code."
     releaseUrl={RELEASE_PAGE}
     sections={[
       { icon: PiDesktop, title: 'Desktop', cells: DESKTOP, dropdown: true },
