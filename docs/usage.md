@@ -30,10 +30,17 @@ open-drop-server                      # share ~/Downloads/OpenDrop on port 8734
 open-drop-server --dir ./drop --port 9000
 open-drop-server --readonly
 open-drop-server --bind 127.0.0.1     # local-only testing
+open-drop-server --log-file ./open-drop.log
 ```
 
 Open the printed URL or scan the terminal QR code from another device.
 `OPEN_DROP_TOKEN` can supply the token; otherwise a random one is generated.
+
+## Logs
+
+The desktop Server card shows the active log path. Logs are local JSON Lines and rotate at 1 MiB with one backup. Default paths are `~/Library/Logs/OpenDrop/open-drop.log` on macOS, `~/.local/state/open-drop/logs/open-drop.log` on Linux, and `%LOCALAPPDATA%\OpenDrop\logs\open-drop.log` on Windows. `OPEN_DROP_LOG` or CLI `--log-file` overrides the location.
+
+Events include server start/stop, uploads, downloads, mkdir/delete, desktop imports, failed authentication and HTTP errors. Pairing tokens and full query strings are intentionally excluded.
 
 ## Safety
 

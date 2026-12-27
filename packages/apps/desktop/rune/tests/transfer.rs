@@ -1,5 +1,6 @@
 use std::fs;
 
+use open_drop_core::TransferLogger;
 use open_drop_rune::control::drop_files;
 use open_drop_rune::state::State;
 use open_drop_rune::transfer::{import_paths, summarize};
@@ -82,6 +83,31 @@ fn dropping_files_starts_the_server_and_shares_them() {
         "not really a png"
     );
     assert!(state.import_summary.contains("1 file"));
+}
+
+#[test]
+fn desktop_drops_write_persistent_logs_without_tokens() {
+    let temp = tempfile::tempdir().unwrap();
+    let source = temp.path().join("song.flac");
+    let share = temp.path().join("share");
+    let log_path = temp.path().join("logs/open-drop.log");
+    fs::write(&source, "audio").unwrap();
+    let logger = TransferLogger::open(&log_path).unwrap();
+
+    let mut state = State::new().with_logger(logger);
+    state.folder.text = share.display().to_string();
+    state.port.text = "0".into();
+    state.token.text = "desktop-secret-token".into();
+    drop_files(&mut state, std::slice::from_ref(&source));
+    if let Some(mut server) = state.server.take() {
+        server.stop();
+    }
+
+    let log = fs::read_to_string(&log_path).unwrap();
+    assert!(log.contains("server_started"));
+    assert!(log.contains("desktop_import_complete"));
+    assert!(log.contains("server_stopped"));
+    assert!(!log.contains("desktop-secret-token"));
 }
 
 #[test]

@@ -1,11 +1,15 @@
 use std::path::PathBuf;
 
-use open_drop_core::{ServerHandle, default_share_dir, generate_token};
+use open_drop_core::{
+    ServerHandle, TransferLogger, configured_log_path, default_share_dir, generate_token,
+};
 use rune::{AppHandle, Pixels, TextEdit};
 
 pub struct State {
     pub server: Option<ServerHandle>,
     pub handle: Option<AppHandle<State>>,
+    pub logger: Option<TransferLogger>,
+    pub log_path: String,
     pub folder: TextEdit,
     pub port: TextEdit,
     pub token: TextEdit,
@@ -76,6 +80,8 @@ impl State {
         Self {
             server: None,
             handle: None,
+            logger: None,
+            log_path: configured_log_path().display().to_string(),
             folder: TextEdit::new(folder.display().to_string()),
             port: TextEdit::new(std::env::var("OPEN_DROP_PORT").unwrap_or_else(|_| "8734".into())),
             token: TextEdit::new(
@@ -95,6 +101,12 @@ impl State {
 
     pub fn with_handle(mut self, handle: AppHandle<State>) -> Self {
         self.handle = Some(handle);
+        self
+    }
+
+    pub fn with_logger(mut self, logger: TransferLogger) -> Self {
+        self.log_path = logger.path().display().to_string();
+        self.logger = Some(logger);
         self
     }
 

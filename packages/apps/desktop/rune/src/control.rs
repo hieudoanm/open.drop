@@ -5,6 +5,7 @@ use std::process::Command;
 use open_drop_core::{ServerConfig, generate_token, lan_ip, start_server};
 use qrcode::QrCode;
 use rune::Pixels;
+use serde_json::json;
 
 use crate::state::State;
 use crate::transfer::{ImportReport, import_paths, summarize};
@@ -81,6 +82,7 @@ pub fn toggle_server(s: &mut State) {
         port,
         token: s.token.text.trim().to_string(),
         readonly: s.readonly,
+        logger: s.logger.clone(),
     };
     match start_server(config) {
         Ok(server) => {
@@ -93,6 +95,25 @@ pub fn toggle_server(s: &mut State) {
         Err(error) => {
             s.error = error;
         }
+    }
+}
+
+fn log_import(
+    logger: Option<open_drop_core::TransferLogger>,
+    result: &Result<ImportReport, String>,
+) {
+    let Some(logger) = logger else { return };
+    match result {
+        Ok(report) => logger.info(
+            "desktop_import_complete",
+            json!({
+                "files": report.files,
+                "directories": report.directories,
+                "bytes": report.bytes,
+                "skipped": report.skipped.len(),
+            }),
+        ),
+        Err(error) => logger.error("desktop_import_failed", json!({ "error": error })),
     }
 }
 
@@ -147,9 +168,11 @@ pub fn drop_files(s: &mut State, paths: &[PathBuf]) {
         count,
         if count == 1 { "" } else { "s" }
     );
+    let logger = s.logger.clone();
     if let Some(handle) = s.handle.clone() {
         let _ = rune::task::spawn_background("opendrop import", move || {
             let result = import_paths(&root, &paths);
+            log_import(logger, &result);
             handle.update_if(move |s, tx| {
                 finish_import(s, result, count);
                 tx.instant();
@@ -160,6 +183,7 @@ pub fn drop_files(s: &mut State, paths: &[PathBuf]) {
         // Headless/unit-test states have no app handle; run synchronously there
         // rather than silently dropping the user's files.
         let result = import_paths(&root, &paths);
+        log_import(logger, &result);
         finish_import(s, result, count);
     }
 }

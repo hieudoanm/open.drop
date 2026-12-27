@@ -56,17 +56,20 @@ def main() -> int:
         sys.exit(f"error: no binary at {BINARY}; run `cargo build` first")
 
     share_dir = tempfile.mkdtemp(prefix="opendrop-shot-")
+    log_file = Path(tempfile.mkdtemp(prefix="opendrop-shot-logs-")) / "open-drop.log"
     scenarios = [
         ("00-stopped", {
             "OPEN_DROP_DIR": share_dir,
             "OPEN_DROP_PORT": "0",
             "OPEN_DROP_TOKEN": "screenshot-token",
+            "OPEN_DROP_LOG": str(log_file),
         }),
         ("01-sharing", {
             "OPEN_DROP_AUTOSTART": "1",
             "OPEN_DROP_DIR": share_dir,
             "OPEN_DROP_PORT": "0",
             "OPEN_DROP_TOKEN": "screenshot-token",
+            "OPEN_DROP_LOG": str(log_file),
         }),
     ]
 

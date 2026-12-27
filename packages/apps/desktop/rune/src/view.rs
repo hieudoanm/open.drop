@@ -400,6 +400,7 @@ fn stats_card(s: &State, k: &Kit) -> El {
         rows.push(fact("Port", s.port.text.trim(), k));
         rows.push(fact("Folder", s.folder.text.trim(), k));
     }
+    rows.push(fact("Log file", &s.log_path, k));
     card(
         vec![label("Server", k), col().w_full().gap(9.0).children(rows)],
         k,

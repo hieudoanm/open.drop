@@ -17,9 +17,12 @@ use axum::{Json, Router};
 use futures_util::StreamExt;
 use rand::distr::{Alphanumeric, SampleString};
 use serde::{Deserialize, Serialize};
+use serde_json::json;
 use tokio::io::AsyncWriteExt;
 use tokio::sync::oneshot;
 use tokio_util::io::ReaderStream;
+
+use crate::logging::TransferLogger;
 
 const INDEX_HTML: &str = include_str!("../static/index.html");
 const MAX_AUTH_FAILURES: usize = 10;
@@ -32,6 +35,7 @@ pub struct ServerConfig {
     pub port: u16,
     pub token: String,
     pub readonly: bool,
+    pub logger: Option<TransferLogger>,
 }
 
 #[derive(Debug, Default)]
@@ -72,6 +76,7 @@ pub struct ServerHandle {
     bind_addr: SocketAddr,
     token: String,
     stats: Arc<TransferStats>,
+    logger: Option<TransferLogger>,
     shutdown_tx: Option<oneshot::Sender<()>>,
     join: Option<thread::JoinHandle<Result<(), String>>>,
 }
@@ -97,12 +102,26 @@ impl ServerHandle {
         Arc::clone(&self.stats)
     }
 
+    pub fn logger(&self) -> Option<TransferLogger> {
+        self.logger.clone()
+    }
+
     pub fn stop(&mut self) {
+        let was_running = self.shutdown_tx.is_some() || self.join.is_some();
         if let Some(tx) = self.shutdown_tx.take() {
             let _ = tx.send(());
         }
         if let Some(join) = self.join.take() {
             let _ = join.join();
+        }
+        if was_running && let Some(logger) = &self.logger {
+            logger.info(
+                "server_stopped",
+                json!({
+                    "root": self.root.display().to_string(),
+                    "bind": self.bind_addr.to_string(),
+                }),
+            );
         }
     }
 }
@@ -139,6 +158,17 @@ pub fn lan_ip() -> IpAddr {
 }
 
 pub fn start_server(config: ServerConfig) -> Result<ServerHandle, String> {
+    let logger = config.logger.clone();
+    let result = start_server_inner(config);
+    if let Err(error) = &result
+        && let Some(logger) = logger
+    {
+        logger.error("server_start_failed", json!({ "error": error }));
+    }
+    result
+}
+
+fn start_server_inner(config: ServerConfig) -> Result<ServerHandle, String> {
     std::fs::create_dir_all(&config.root)
         .map_err(|e| format!("create shared folder {}: {e}", config.root.display()))?;
     let root = config
@@ -159,6 +189,7 @@ pub fn start_server(config: ServerConfig) -> Result<ServerHandle, String> {
         token: config.token.clone(),
         readonly: config.readonly,
         stats: Arc::new(TransferStats::default()),
+        logger: config.logger.clone(),
         auth: AuthGate::default(),
         started_at: unix_seconds(),
     });
@@ -175,8 +206,9 @@ pub fn start_server(config: ServerConfig) -> Result<ServerHandle, String> {
             runtime.block_on(async move {
                 let listener = tokio::net::TcpListener::from_std(listener)
                     .map_err(|e| format!("prepare listener: {e}"))?;
+                let logger = thread_state.logger.clone();
                 let app = router(thread_state);
-                axum::serve(
+                let result = axum::serve(
                     listener,
                     app.into_make_service_with_connect_info::<SocketAddr>(),
                 )
@@ -184,16 +216,34 @@ pub fn start_server(config: ServerConfig) -> Result<ServerHandle, String> {
                     let _ = shutdown_rx.await;
                 })
                 .await
-                .map_err(|e| format!("server error: {e}"))
+                .map_err(|e| format!("server error: {e}"));
+                if let Err(error) = &result
+                    && let Some(logger) = logger
+                {
+                    logger.error("server_error", json!({ "error": error }));
+                }
+                result
             })
         })
         .map_err(|e| format!("spawn server thread: {e}"))?;
+
+    if let Some(logger) = &config.logger {
+        logger.info(
+            "server_started",
+            json!({
+                "root": root.display().to_string(),
+                "bind": bind_addr.to_string(),
+                "readonly": config.readonly,
+            }),
+        );
+    }
 
     Ok(ServerHandle {
         root,
         bind_addr,
         token: config.token,
         stats,
+        logger: config.logger,
         shutdown_tx: Some(shutdown_tx),
         join: Some(join),
     })
@@ -204,6 +254,7 @@ struct AppState {
     token: String,
     readonly: bool,
     stats: Arc<TransferStats>,
+    logger: Option<TransferLogger>,
     auth: AuthGate,
     started_at: u64,
 }
@@ -282,6 +333,9 @@ async fn auth_gate(
     }
     let ip = addr.ip();
     if state.auth.throttled(ip) {
+        if let Some(logger) = &state.logger {
+            logger.warning("auth_throttled", json!({ "client": ip.to_string() }));
+        }
         return (
             StatusCode::TOO_MANY_REQUESTS,
             "too many failed pairing attempts; retry later",
@@ -303,8 +357,46 @@ async fn auth_gate(
         next.run(req).await
     } else {
         state.auth.record_failure(ip);
+        if let Some(logger) = &state.logger {
+            logger.warning("auth_failed", json!({ "client": ip.to_string() }));
+        }
         (StatusCode::UNAUTHORIZED, "invalid pairing token").into_response()
     }
+}
+
+async fn request_log(
+    State(state): State<Arc<AppState>>,
+    ConnectInfo(addr): ConnectInfo<SocketAddr>,
+    req: Request,
+    next: Next,
+) -> Response {
+    let method = req.method().as_str().to_string();
+    let path = req.uri().path().to_string();
+    let started = Instant::now();
+    let response = next.run(req).await;
+    let status = response.status();
+    let auth_rejection = matches!(
+        status,
+        StatusCode::UNAUTHORIZED | StatusCode::TOO_MANY_REQUESTS
+    ) && path.starts_with("/api/");
+    if auth_rejection || status.is_success() {
+        return response;
+    }
+    if let Some(logger) = &state.logger {
+        let fields = json!({
+            "client": addr.ip().to_string(),
+            "method": method,
+            "path": path,
+            "status": status.as_u16(),
+            "elapsed_ms": started.elapsed().as_millis() as u64,
+        });
+        if status.is_server_error() {
+            logger.error("http_request_failed", fields);
+        } else {
+            logger.warning("http_request_failed", fields);
+        }
+    }
+    response
 }
 
 fn router(state: Arc<AppState>) -> Router {
@@ -320,6 +412,10 @@ fn router(state: Arc<AppState>) -> Router {
         .layer(middleware::from_fn_with_state(
             Arc::clone(&state),
             auth_gate,
+        ))
+        .layer(middleware::from_fn_with_state(
+            Arc::clone(&state),
+            request_log,
         ))
         .layer(middleware::from_fn(security_headers))
         .layer(DefaultBodyLimit::disable())
@@ -585,12 +681,19 @@ async fn upload_handler(
     let metadata = tokio::fs::metadata(&target)
         .await
         .map_err(|e| io_error("read uploaded file", e))?;
+    let relative = display_relative(&state.root, &target);
+    if let Some(logger) = &state.logger {
+        logger.info(
+            "upload_complete",
+            json!({ "path": relative, "bytes": bytes }),
+        );
+    }
     Ok(Json(Entry {
         name: target
             .file_name()
             .map(|name| name.to_string_lossy().into_owned())
             .unwrap_or_default(),
-        path: display_relative(&state.root, &target),
+        path: relative,
         is_dir: false,
         size: metadata.len(),
         modified: unix_seconds(),
@@ -655,6 +758,15 @@ async fn download_handler(
         .downloaded_bytes
         .fetch_add(metadata.len(), Ordering::Relaxed);
     state.stats.download_count.fetch_add(1, Ordering::Relaxed);
+    if let Some(logger) = &state.logger {
+        logger.info(
+            "download_started",
+            json!({
+                "path": display_relative(&state.root, &target),
+                "bytes": metadata.len(),
+            }),
+        );
+    }
     let stream = ReaderStream::new(file);
     let body = Body::from_stream(stream);
     let name = download_name(&target);
@@ -710,7 +822,8 @@ async fn delete_handler(
     let metadata = tokio::fs::metadata(&target)
         .await
         .map_err(|_| ApiError::not_found("path not found"))?;
-    if metadata.is_dir() {
+    let is_dir = metadata.is_dir();
+    if is_dir {
         tokio::fs::remove_dir_all(&target)
             .await
             .map_err(|e| io_error("delete folder", e))?;
@@ -718,6 +831,15 @@ async fn delete_handler(
         tokio::fs::remove_file(&target)
             .await
             .map_err(|e| io_error("delete file", e))?;
+    }
+    if let Some(logger) = &state.logger {
+        logger.info(
+            "delete_complete",
+            json!({
+                "path": display_relative(&state.root, &target),
+                "is_dir": is_dir,
+            }),
+        );
     }
     Ok(StatusCode::NO_CONTENT)
 }
@@ -736,6 +858,12 @@ async fn mkdir_handler(
     tokio::fs::create_dir_all(&target)
         .await
         .map_err(|e| io_error("create folder", e))?;
+    if let Some(logger) = &state.logger {
+        logger.info(
+            "mkdir_complete",
+            json!({ "path": display_relative(&state.root, &target) }),
+        );
+    }
     Ok(StatusCode::CREATED)
 }
 

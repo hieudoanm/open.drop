@@ -568,6 +568,7 @@ dependencies = [
  "rfd",
  "rune",
  "rune-kit",
+ "serde_json",
  "tempfile",
 ]
 

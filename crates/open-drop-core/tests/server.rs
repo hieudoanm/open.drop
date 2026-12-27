@@ -1,7 +1,7 @@
 use std::io::{Read, Write};
 use std::net::{IpAddr, TcpStream};
 
-use open_drop_core::{ServerConfig, start_server};
+use open_drop_core::{ServerConfig, TransferLogger, start_server};
 
 fn request(port: u16, method: &str, path: &str, body: &[u8]) -> (u16, String) {
     let mut stream = TcpStream::connect(("127.0.0.1", port)).unwrap();
@@ -37,6 +37,7 @@ fn serves_protected_upload_list_and_download() {
         port: 0,
         token: "test-token".into(),
         readonly: false,
+        logger: None,
     })
     .unwrap();
     let port = server.port();
@@ -89,6 +90,7 @@ fn readonly_rejects_writes() {
         port: 0,
         token: "test-token".into(),
         readonly: true,
+        logger: None,
     })
     .unwrap();
     let (status, _) = request(
@@ -128,6 +130,7 @@ fn repeated_bad_tokens_are_throttled_and_security_headers_are_present() {
         port: 0,
         token: "test-token".into(),
         readonly: false,
+        logger: None,
     })
     .unwrap();
 
@@ -167,6 +170,7 @@ fn mkdir_and_delete_round_trip() {
         port: 0,
         token: "test-token".into(),
         readonly: false,
+        logger: None,
     })
     .unwrap();
 
@@ -188,4 +192,96 @@ fn mkdir_and_delete_round_trip() {
     assert_eq!(status, 204);
     assert!(!temp.path().join("docs").exists());
     server.stop();
+}
+
+#[test]
+fn writes_transfer_events_without_secrets_to_the_persistent_log() {
+    let temp = tempfile::tempdir().unwrap();
+    let log_path = temp.path().join("logs/open-drop.log");
+    let logger = TransferLogger::open(&log_path).unwrap();
+    let mut server = start_server(ServerConfig {
+        root: temp.path().join("share"),
+        bind: IpAddr::from([127, 0, 0, 1]),
+        port: 0,
+        token: "secret-test-token".into(),
+        readonly: false,
+        logger: Some(logger),
+    })
+    .unwrap();
+
+    let (status, _) = request(
+        server.port(),
+        "PUT",
+        "/api/upload?path=docs%2Fhello.txt&token=secret-test-token",
+        b"hello",
+    );
+    assert_eq!(status, 200);
+    let (status, _) = request(
+        server.port(),
+        "GET",
+        "/api/download?path=docs%2Fhello.txt&token=secret-test-token",
+        b"",
+    );
+    assert_eq!(status, 200);
+    let (status, _) = request(
+        server.port(),
+        "PUT",
+        "/api/upload?path=denied.txt&token=wrong",
+        b"no",
+    );
+    assert_eq!(status, 401);
+    let (status, _) = request(
+        server.port(),
+        "PUT",
+        "/api/upload?path=..%2Fbad.txt&token=secret-test-token",
+        b"no",
+    );
+    assert_eq!(status, 400);
+    server.stop();
+
+    let log = std::fs::read_to_string(&log_path).unwrap();
+    for event in [
+        "server_started",
+        "upload_complete",
+        "download_started",
+        "auth_failed",
+        "http_request_failed",
+        "server_stopped",
+    ] {
+        assert!(log.contains(event), "missing {event} in {log}");
+    }
+    assert!(log.contains("docs/hello.txt"));
+    assert!(!log.contains("secret-test-token"));
+    assert!(!log.contains("token=wrong"));
+    assert!(!log.contains("..%2Fbad.txt"));
+}
+
+#[test]
+fn startup_failures_are_written_to_the_persistent_log() {
+    let temp = tempfile::tempdir().unwrap();
+    let log_path = temp.path().join("logs/open-drop.log");
+    let logger = TransferLogger::open(&log_path).unwrap();
+    let first = start_server(ServerConfig {
+        root: temp.path().join("share"),
+        bind: IpAddr::from([127, 0, 0, 1]),
+        port: 0,
+        token: "first-token".into(),
+        readonly: false,
+        logger: None,
+    })
+    .unwrap();
+
+    let result = start_server(ServerConfig {
+        root: temp.path().join("share"),
+        bind: IpAddr::from([127, 0, 0, 1]),
+        port: first.port(),
+        token: "second-secret-token".into(),
+        readonly: false,
+        logger: Some(logger),
+    });
+    assert!(result.is_err());
+    let log = std::fs::read_to_string(&log_path).unwrap();
+    assert!(log.contains("server_start_failed"));
+    assert!(!log.contains("second-secret-token"));
+    drop(first);
 }

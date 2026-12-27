@@ -13,6 +13,8 @@
 - F7: provide a CLI server for headless or terminal-first use.
 - F8: target Linux, macOS and Windows for the controller/CLI; target mobile
   and desktop browsers as clients.
+- F9: persist local, bounded transfer/security logs without storing pairing
+  tokens or full URL query strings.
 
 ## Non-functional
 

@@ -2,6 +2,7 @@
 
 use std::time::Duration;
 
+use open_drop_core::{TransferLogger, configured_log_path};
 use open_drop_rune::{state::State, theme, view};
 use rune::{App, AppSpec, Cx, El};
 
@@ -28,8 +29,18 @@ fn main() {
     let handle = app.handle();
     app.init(move || {
         let mut state = State::new().with_handle(handle);
+        let logging_error = match TransferLogger::open(configured_log_path()) {
+            Ok(logger) => {
+                state = state.with_logger(logger.with_component("desktop"));
+                None
+            }
+            Err(error) => Some(format!("Persistent logging unavailable: {error}")),
+        };
         if std::env::var_os("OPEN_DROP_AUTOSTART").is_some() {
             open_drop_rune::control::toggle_server(&mut state);
+        }
+        if let Some(error) = logging_error {
+            state.error = error;
         }
         state
     })

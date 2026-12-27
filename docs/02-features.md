@@ -31,6 +31,14 @@ The server maintains atomic counters for upload/download count, bytes and
 active uploads. The desktop controller polls these statistics once per second
 while running.
 
+
+## Persistent local logs
+
+CLI and desktop servers write JSON-lines lifecycle, transfer, import and
+security events to a platform-local log file. Logs rotate at 1 MiB, keep one
+backup, omit query strings and filter token-like fields. The desktop Server
+card and CLI startup output show the active path.
+
 ## CLI server
 
 `open-drop-server` exposes the same transfer engine without the native window:

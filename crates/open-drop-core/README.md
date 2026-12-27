@@ -9,7 +9,7 @@ network.
 ## Usage
 
 ```rust
-use open_drop_core::{ServerConfig, default_share_dir, generate_token, start_server};
+use open_drop_core::{ServerConfig, TransferLogger, default_share_dir, generate_token, start_server};
 
 let server = start_server(ServerConfig {
     root: default_share_dir(),
@@ -17,6 +17,7 @@ let server = start_server(ServerConfig {
     port: 8734,                    // 0 picks a free port
     token: generate_token(),       // 24-char alphanumeric
     readonly: false,
+    logger: None,                  // Some(TransferLogger::open(path)?) for persistent logs
 })?;
 
 println!("serving {} on {}", server.root().display(), server.port());
@@ -59,6 +60,10 @@ Read-only mode rejects upload, mkdir and delete. Pairing tokens are accepted as
 - `generate_token()` — 24-character alphanumeric pairing token.
 - `lan_ip()` — best-effort primary LAN IPv4 via a UDP-connect probe (no packets
   are sent; the OS just reveals which interface would be used).
+- `default_log_path()` / `configured_log_path()` — platform-local persistent
+  log destination and `OPEN_DROP_LOG` override handling.
+- `TransferLogger` — synchronous JSON-lines logger with 1 MiB rotation. Server
+  events omit query strings and reserved token fields.
 
 ## Tests
 

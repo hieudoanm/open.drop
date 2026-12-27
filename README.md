@@ -42,6 +42,7 @@ The pairing URL contains a random token. Treat it like a password and use OpenDr
 - **Streaming server** — large files do not need to fit in memory.
 - **Security guardrails** — constant-time token checks, auth throttling, path traversal rejection and read-only mode.
 - **CLI server** — `open-drop-server` for terminals, servers and headless machines.
+- **Persistent local logs** — JSON-lines transfer and security events with token redaction and rotation.
 
 ## Install
 
@@ -66,6 +67,18 @@ On Linux, the Rune window loads Wayland/X11 runtime libraries from the system. D
 ```bash
 sudo apt-get install libxkbcommon0 libwayland-client0 libxkbcommon-x11-0
 ```
+
+## Logs
+
+OpenDrop writes local JSON-lines transfer logs. They include server lifecycle, transfer activity, desktop imports, authentication failures and HTTP errors; pairing tokens and full query strings are not written. Logs rotate at 1 MiB with one `.1` backup. On Unix the active file is owner-readable only (`0600`).
+
+Default locations:
+
+- macOS: `~/Library/Logs/OpenDrop/open-drop.log`
+- Linux: `~/.local/state/open-drop/logs/open-drop.log` (or `$XDG_STATE_HOME/open-drop/logs/open-drop.log`)
+- Windows: `%LOCALAPPDATA%\OpenDrop\logs\open-drop.log`
+
+Set `OPEN_DROP_LOG=/path/to/open-drop.log` or use the CLI's `--log-file` flag to choose another location. The desktop Server card also shows the active path.
 
 ## Build from source
 

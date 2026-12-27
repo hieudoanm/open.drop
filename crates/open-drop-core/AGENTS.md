@@ -16,9 +16,9 @@ cargo fmt -- --check
 ## Conventions
 
 - Public API is exactly what `lib.rs` re-exports: `ServerConfig`,
-  `ServerHandle`, `TransferStats`, `default_share_dir`, `generate_token`,
-  `lan_ip`, `start_server`. Additive changes only — both downstream consumers
-  compile against this surface.
+  `ServerHandle`, `TransferStats`, `TransferLogger`, `default_share_dir`,
+  `generate_token`, `lan_ip`, log-path helpers, `start_server`. Additive
+  changes only — both downstream consumers compile against this surface.
 - The server owns its tokio runtime on a spawned thread; never require the
   caller to be async. `ServerHandle::stop` and `Drop` must stay panic-free and
   non-blocking on the error paths.
@@ -34,6 +34,9 @@ cargo fmt -- --check
 - Streaming, not buffering: uploads/downloads flow through `ReaderStream`/
   `AsyncWrite` so multi-GB files never sit in memory. `TransferStats` counters
   stay atomic and lock-free.
+- Persistent logs are operational JSON Lines. Never log pairing tokens, full
+  URLs or query strings; keep filenames relative to the shared root except for
+  lifecycle root-path records. Rotation stays bounded to one backup.
 - Dependencies are pinned exactly (`=x.y.z`); treat upgrades as deliberate
   reviewed events.
 

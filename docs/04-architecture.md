@@ -21,8 +21,8 @@
 
 ## Boundaries
 
-`open-drop-core` owns protocol, storage, security and statistics. The CLI and
-Rune controller are thin lifecycle/configuration shells. Duplicating path or
+`open-drop-core` owns protocol, storage, security, statistics and persistent
+transfer logging. The CLI and Rune controller are thin lifecycle/configuration shells. Duplicating path or
 auth logic outside the core is prohibited.
 
 ## Runtime model
@@ -46,3 +46,10 @@ The shared root is a normal filesystem folder. Uploads stream to disk;
 downloads stream from disk. Folder recursion in the desktop importer preserves
 relative structure and skips symlinks, items already inside the share and
 ancestors that would recursively copy the share into itself.
+
+## Logging model
+
+Frontends pass an optional `TransferLogger` into `ServerConfig`. The logger
+writes JSON Lines to a user-local platform path, rotates at 1 MiB and filters
+reserved token fields. Request logging omits query strings so pairing tokens
+are not persisted.

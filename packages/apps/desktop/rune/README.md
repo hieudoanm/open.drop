@@ -53,6 +53,10 @@ From the repository root:
 ./scripts/install-local.sh --server # install CLI to ~/.local/bin/open-drop-server
 ```
 
+## Logs
+
+The Server card shows the persistent JSON-lines log path. Defaults are `~/Library/Logs/OpenDrop/open-drop.log` on macOS, `~/.local/state/open-drop/logs/open-drop.log` on Linux and `%LOCALAPPDATA%\OpenDrop\logs\open-drop.log` on Windows. Set `OPEN_DROP_LOG` to override it. Logs rotate at 1 MiB, are owner-only on Unix (`0600`) and exclude pairing tokens/query strings.
+
 ## Screenshots
 
 ```bash
