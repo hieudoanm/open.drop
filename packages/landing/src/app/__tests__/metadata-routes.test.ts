@@ -6,13 +6,20 @@ import robots from '../robots';
 import sitemap from '../sitemap';
 
 describe('sitemap', () => {
-  it('contains the canonical home route exactly once', () => {
+  it('contains the canonical home and downloads routes exactly once', () => {
     const entries: MetadataRoute.Sitemap = sitemap();
     const urls = entries.map((entry) => entry.url);
-    expect(urls).toEqual(['https://hieudoanm.github.io/open.drop/']);
+    expect(urls).toEqual([
+      'https://hieudoanm.github.io/open.drop/',
+      'https://hieudoanm.github.io/open.drop/downloads/',
+    ]);
     expect(entries[0]).toMatchObject({
       changeFrequency: 'weekly',
       priority: 1,
+    });
+    expect(entries[1]).toMatchObject({
+      changeFrequency: 'monthly',
+      priority: 0.8,
     });
   });
 });

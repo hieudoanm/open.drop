@@ -5,6 +5,7 @@ export const dynamic = 'force-static';
 
 const sitemap = (): MetadataRoute.Sitemap => [
   { url: SITE_URL, changeFrequency: 'weekly', priority: 1 },
+  { url: `${SITE_URL}downloads/`, changeFrequency: 'monthly', priority: 0.8 },
 ];
 
 export default sitemap;
