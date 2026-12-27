@@ -56,6 +56,10 @@ make assets
   server, protocol or filesystem-security logic outside `open-drop-core`.
 - Keep `output: "export"` enabled; production landing `basePath` is `/open.drop`.
 - Rust dependencies are pinned exactly; update them deliberately.
+- JavaScript/TypeScript test files live in the nearest corresponding `__tests__`
+  directory (for example `src/app/downloads/__tests__/`); do not scatter
+  `*.test.ts`/`*.test.tsx` files beside implementation files. Rust keeps
+  Cargo-standard `tests/` directories.
 
 ## Validation
 
