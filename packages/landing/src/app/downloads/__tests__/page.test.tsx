@@ -34,6 +34,12 @@ describe('downloads page', () => {
     expect(html).toContain(`${RELEASES}/open-drop-x86_64-apple-darwin.dmg`);
     expect(html).toContain(`${RELEASES}/open-drop-x86_64-pc-windows-msvc.exe`);
     expect(html).toContain(`${RELEASES}/open-drop-aarch64-pc-windows-msvc.exe`);
+    expect(html).toContain(`${RELEASES}/open-drop-x86_64-unknown-linux-gnu`);
+  });
+
+  it('offers a linux binary', () => {
+    expect(html).toContain('Linux');
+    expect(html).toContain('x86_64 binary');
   });
 
   it('ships the install script panel', () => {
