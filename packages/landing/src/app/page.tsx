@@ -2,11 +2,11 @@ import type { Metadata, NextPage } from 'next';
 import type { FC } from 'react';
 import {
   PiArrowsOutCardinal,
-  PiColumns,
+  PiDeviceMobile,
   PiFolderOpen,
   PiGauge,
-  PiKeyboard,
   PiMoon,
+  PiQrCode,
   PiShieldCheck,
   PiTrayArrowDown,
 } from 'react-icons/pi';
@@ -15,6 +15,7 @@ import Features, { type Feature } from '@/components/molecules/Features';
 import Hero from '@/components/molecules/Hero';
 import SectionHead from '@/components/molecules/SectionHead';
 import Terminal from '@/components/molecules/Terminal';
+import { BASE } from '@/lib/paths';
 
 export const metadata: Metadata = {
   alternates: {
@@ -32,79 +33,80 @@ const GITHUB = 'https://github.com/hieudoanm/open.drop';
 const FEATURES: Feature[] = [
   {
     icon: PiTrayArrowDown,
-    title: 'Drop shelf',
-    body: 'Park files, folders and text mid-drag. The shelf accepts drops from any app while a system drag is in flight.',
+    title: 'Drop files into the app',
+    body: 'Drag files or folders onto the native desktop window. OpenDrop copies them into the shared folder and starts sharing automatically.',
+  },
+  {
+    icon: PiQrCode,
+    title: 'Pair with one scan',
+    body: 'A QR code carries the LAN address and random pairing token. Scan it from a phone or tablet and the transfer page opens in the browser.',
+  },
+  {
+    icon: PiDeviceMobile,
+    title: 'No mobile app required',
+    body: 'iOS, iPadOS and Android devices use the embedded browser UI. Any desktop on the same Wi-Fi can join the same way.',
   },
   {
     icon: PiArrowsOutCardinal,
-    title: 'Drag out anywhere',
-    body: 'Navigate freely with both hands free, then drag items out of the shelf into Finder, browsers or any drop target.',
-  },
-  {
-    icon: PiColumns,
-    title: 'Batch staging',
-    body: 'Collect items over time, reorder them in place, and drag the whole batch out in a single motion.',
+    title: 'Two-way transfers',
+    body: 'Download shared files on other devices, or upload back through the browser and find the files in the desktop shared folder.',
   },
   {
     icon: PiFolderOpen,
-    title: 'Persistent shelf',
-    body: 'Shelf contents survive restarts. Quit the app, come back tomorrow, and the staged items are still there.',
+    title: 'A real local folder',
+    body: 'Transfers are ordinary files in a folder you choose. There is no proprietary library, sync database or hidden remote copy.',
   },
   {
-    icon: PiKeyboard,
-    title: 'Keyboard friendly',
-    body: 'Clear the shelf, remove items and toggle visibility without touching the mouse.',
+    icon: PiShieldCheck,
+    title: 'LAN-only by design',
+    body: 'No accounts, cloud relay, analytics or telemetry. The token-protected server listens only on the network you already control.',
+  },
+  {
+    icon: PiGauge,
+    title: 'Native and lightweight',
+    body: 'The controller is Rust plus Rune, not Electron or a webview shell. Large files stream without loading them into memory.',
   },
   {
     icon: PiMoon,
     title: 'Light and dark',
-    body: 'A quiet monochrome interface that follows the system appearance and stays out of the way.',
-  },
-  {
-    icon: PiGauge,
-    title: 'Fast native rendering',
-    body: 'A Rust and Rune interface keeps the app lightweight, immediate and free from an embedded browser shell.',
-  },
-  {
-    icon: PiShieldCheck,
-    title: 'Private by design',
-    body: 'OpenDrop reads only what you drop on it. There are no accounts, analytics, cloud sync or background uploads.',
+    body: 'A quiet Linear-inspired interface follows the system appearance, with deterministic light and dark screenshot modes.',
   },
 ];
 
 const INSTALL_LINES = [
+  '$ curl -fsSL https://raw.githubusercontent.com/hieudoanm/open.drop/master/scripts/install.sh | bash',
+  '# or build the native controller from source',
   '$ git clone https://github.com/hieudoanm/open.drop',
   '$ cd open.drop/packages/apps/desktop/rune',
   '$ cargo run --release',
-  '    Finished `release` profile [optimized]',
-  '    Running `target/release/open-drop`',
+  '    Running `target/release/open-drop-desktop`',
 ];
 
 const FAQS = [
   {
     question: 'What is OpenDrop?',
     answer:
-      'OpenDrop is a native macOS drag-and-drop shelf written in Rust. Park files mid-drag on the shelf, navigate freely, then drop them into the destination.',
+      'OpenDrop is a local-first file-transfer app for Linux, macOS and Windows. Drag files onto the desktop window, scan the QR code from another device, and download them through a browser on the same Wi-Fi network.',
   },
   {
-    question: 'Does OpenDrop upload my files?',
+    question: 'Does OpenDrop upload my files to the cloud?',
     answer:
-      'No. OpenDrop is local-only. Staged items stay on the device, and the app has no accounts, analytics, cloud sync or telemetry upload.',
+      'No. OpenDrop has no cloud service, accounts, analytics or telemetry. Files travel directly between devices over your existing local network.',
   },
   {
-    question: 'How do I run OpenDrop on macOS?',
+    question: 'How does drag-and-drop transfer work?',
     answer:
-      'Clone the repository, enter packages/apps/desktop/rune, and run cargo run --release. The native binary starts the shelf window.',
+      'Drop files or folders onto the desktop app. They are copied into the chosen shared folder, the transfer server starts automatically if needed, and paired devices can download them immediately.',
   },
   {
-    question: 'Is OpenDrop built with Electron or a webview?',
+    question: 'How do I send files from a phone back to the computer?',
     answer:
-      'No. The desktop app uses Rust with the native Rune UI framework. It does not embed Chromium, Electron, Tauri or another browser shell.',
+      'Scan the QR code or open the pairing link, then use Upload in the browser UI. Uploaded files are written directly into the shared folder on the desktop.',
   },
   {
-    question: 'What happens to shelf items when I quit?',
+    question: 'Which platforms are supported?',
     answer:
-      'Shelf contents persist across restarts. Reopen the app and the staged items are still there until you drag them out or clear the shelf.',
+      'The native controller targets Linux, macOS and Windows. iOS, iPadOS, Android and other computers act as clients through the embedded browser UI, so no separate mobile app is required.',
   },
 ];
 
@@ -121,26 +123,6 @@ const FAQ_JSON_LD = {
   })),
 };
 
-const ShelfItem: FC<{ name: string; detail: string; glyph: string }> = ({
-  name,
-  detail,
-  glyph,
-}) => (
-  <div className="border-base-300 bg-base-100 flex items-center gap-3 rounded-xl border p-3">
-    <span className="bg-primary/10 text-primary flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-base">
-      {glyph}
-    </span>
-    <div className="min-w-0">
-      <p className="text-base-content m-0 truncate text-sm font-medium">
-        {name}
-      </p>
-      <p className="text-base-content/50 m-0 truncate font-mono text-xs">
-        {detail}
-      </p>
-    </div>
-  </div>
-);
-
 const AppPreview: FC = () => (
   <div className="border-base-300 bg-base-200 overflow-hidden rounded-2xl border shadow-xl">
     <div className="border-base-300 flex items-center gap-2 border-b px-4 py-3">
@@ -148,32 +130,14 @@ const AppPreview: FC = () => (
       <span className="bg-base-content/25 h-2.5 w-2.5 rounded-full" />
       <span className="bg-base-content/25 h-2.5 w-2.5 rounded-full" />
       <span className="text-base-content/60 ml-2 text-xs font-medium">
-        OpenDrop — Shelf
+        OpenDrop — native desktop controller
       </span>
     </div>
-    <div className="space-y-2 p-4">
-      <ShelfItem
-        name="quarterly-report.pdf"
-        detail="2.4 MB · dropped 2m ago"
-        glyph="📄"
-      />
-      <ShelfItem name="screenshots" detail="14 items · folder" glyph="📁" />
-      <ShelfItem
-        name="hero-final.png"
-        detail="812 KB · dropped 8m ago"
-        glyph="🖼"
-      />
-      <ShelfItem
-        name="release-notes.md"
-        detail="18 KB · dropped 12m ago"
-        glyph="📝"
-      />
-      <div className="border-base-content/20 mt-3 rounded-xl border border-dashed p-3 text-center">
-        <p className="text-base-content/50 m-0 text-xs">
-          Drop files here to stage them
-        </p>
-      </div>
-    </div>
+    <img
+      src={`${BASE}/desktop.png`}
+      alt="OpenDrop desktop window with a drag-and-drop target, pairing QR code and transfer statistics"
+      className="block h-auto w-full"
+    />
   </div>
 );
 
@@ -184,21 +148,21 @@ const HomePage: NextPage = () => (
       dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_JSON_LD) }}
     />
     <Hero
-      title="Drag-and-drop, without the acrobatics."
-      description="OpenDrop is a native Rust shelf for macOS. Park files mid-drag, navigate with both hands free, and drop them exactly where they belong."
+      title="Drop files here. Pick them up anywhere."
+      description="OpenDrop is a native Rust file-transfer controller for Linux, macOS and Windows. Drag files onto the desktop app, scan one QR code, and move files over the Wi-Fi network you already have."
       primary={{ label: 'Install OpenDrop', href: '#install' }}
       secondary={{ label: 'View on GitHub', href: GITHUB }}
       stats={[
-        { value: '1', label: 'native binary' },
-        { value: '∞', label: 'shelf persistence' },
-        { value: '0', label: 'telemetry uploads' },
+        { value: '3', label: 'desktop platforms' },
+        { value: '1', label: 'QR scan to pair' },
+        { value: '0', label: 'cloud uploads' },
       ]}>
       <AppPreview />
     </Hero>
 
     <Features
-      title="Everything important, nothing ornamental."
-      description="A small utility designed with the same restraint as the rest of the Open family."
+      title="Direct transfer, without a service in the middle."
+      description="A native desktop controller, a token-protected LAN server and a browser client for everything else."
       features={FEATURES}
     />
 
@@ -206,11 +170,12 @@ const HomePage: NextPage = () => (
       <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-5 lg:grid-cols-[0.9fr_1.1fr]">
         <div>
           <h2 className="text-base-content m-0 text-3xl leading-tight font-bold tracking-normal text-balance">
-            One Cargo command away.
+            Start sharing in one minute.
           </h2>
           <p className="text-base-content/60 mt-3 text-lg">
-            Build the native Rune app from source. The binary starts the shelf
-            window with the same Linear-inspired interface shown above.
+            Install a release build or compile the native Rune controller from
+            source. Drop a file onto the window, scan the QR code, and the other
+            device is ready to download.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <a
@@ -219,6 +184,9 @@ const HomePage: NextPage = () => (
               rel="noreferrer"
               className="btn btn-primary">
               View on GitHub
+            </a>
+            <a href="/downloads/" className="btn btn-outline">
+              Downloads
             </a>
           </div>
         </div>
@@ -255,10 +223,10 @@ const HomePage: NextPage = () => (
     </section>
 
     <CTA
-      title="Stop holding the mouse."
-      description="Build OpenDrop locally and make drag-and-drop composable."
+      title="Your Wi-Fi is already the cable."
+      description="Install OpenDrop and move files directly between the devices around you."
       primary={{ label: 'Get started', href: '#install' }}
-      secondary={{ label: 'View on GitHub', href: GITHUB }}
+      secondary={{ label: 'Download releases', href: '/downloads/' }}
     />
   </main>
 );

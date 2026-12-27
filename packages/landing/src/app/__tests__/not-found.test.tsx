@@ -7,7 +7,7 @@ describe('NotFound', () => {
     render(<NotFound />);
     expect(screen.getByText('404')).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: 'Shelf not found' })
+      screen.getByRole('heading', { name: 'Page not found' })
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Return home' })).toHaveAttribute(
       'href',

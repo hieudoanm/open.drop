@@ -26,21 +26,22 @@ const NAV_LINKS: { label: string; href: string }[] = [
 ];
 
 const KEYWORDS = [
-  'macOS drag and drop',
-  'macOS file shelf',
-  'drag-and-drop utility',
+  'LAN file transfer',
+  'Wi-Fi file transfer',
+  'drag-and-drop file transfer',
+  'Linux file transfer',
+  'macOS file transfer',
+  'Windows file transfer',
+  'iPhone file transfer',
+  'Android file transfer',
   'Rust desktop app',
-  'Rune UI',
-  'file staging',
-  'drop shelf',
-  'Finder productivity',
-  'privacy-first utility',
+  'local-first privacy',
 ];
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'OpenDrop — native macOS drag-and-drop file shelf',
+    default: 'OpenDrop — drag-and-drop LAN file transfer',
     template: '%s — OpenDrop',
   },
   description: SITE_DESCRIPTION,
@@ -68,7 +69,7 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     type: 'website',
     locale: 'en_US',
-    title: 'OpenDrop — native macOS drag-and-drop file shelf',
+    title: 'OpenDrop — drag-and-drop LAN file transfer',
     description: SITE_DESCRIPTION,
     url: SITE_URL,
     images: [
@@ -76,13 +77,13 @@ export const metadata: Metadata = {
         url: OG_IMAGE_URL,
         width: 1200,
         height: 630,
-        alt: 'OpenDrop macOS drag-and-drop shelf interface',
+        alt: 'OpenDrop desktop transfer window with pairing QR code',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'OpenDrop — native macOS drag-and-drop file shelf',
+    title: 'OpenDrop — drag-and-drop LAN file transfer',
     description: SITE_DESCRIPTION,
     images: [OG_IMAGE_URL],
   },
@@ -134,7 +135,7 @@ const JSON_LD = {
       '@id': `${SITE_URL}#app`,
       name: SITE_NAME,
       applicationCategory: 'UtilitiesApplication',
-      operatingSystem: 'macOS',
+      operatingSystem: 'Linux, macOS, Windows, iOS, iPadOS, Android',
       url: SITE_URL,
       downloadUrl: `${GITHUB_URL}/releases`,
       description: SITE_DESCRIPTION,
@@ -150,11 +151,11 @@ const JSON_LD = {
         availability: 'https://schema.org/InStock',
       },
       featureList: [
-        'Drag-and-drop file shelf',
-        'Batch file staging',
-        'Persistent shelf contents',
-        'Light and dark themes',
-        'Local-only privacy-first operation',
+        'Drag-and-drop file sharing',
+        'QR-code device pairing',
+        'Browser uploads and downloads',
+        'Linux, macOS and Windows desktop controller',
+        'LAN-only privacy-first operation',
       ],
     },
     {
@@ -197,7 +198,7 @@ const RootLayout: FC<RootLayoutProps> = ({ children }) => (
       {children}
       <Footer
         name="OpenDrop"
-        tagline="macOS drag-and-drop file shelf · MIT licensed"
+        tagline="LAN file transfer · MIT licensed"
         githubUrl={GITHUB_URL}
       />
     </body>

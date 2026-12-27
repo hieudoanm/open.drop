@@ -9,22 +9,22 @@ describe('HomePage', () => {
     expect(
       screen.getByRole('heading', {
         level: 1,
-        name: /drag-and-drop, without the acrobatics/i,
+        name: /drop files here\. pick them up anywhere/i,
       })
     ).toBeInTheDocument();
     expect(
       screen.getByRole('heading', {
-        name: /everything important, nothing ornamental/i,
+        name: /direct transfer, without a service in the middle/i,
       })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: /one cargo command away/i })
+      screen.getByRole('heading', { name: /start sharing in one minute/i })
     ).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { name: /answers in plain language/i })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: /stop holding the mouse/i })
+      screen.getByRole('heading', { name: /your wi-fi is already the cable/i })
     ).toBeInTheDocument();
   });
 
@@ -38,7 +38,7 @@ describe('HomePage', () => {
     );
     expect(container.textContent).toContain('cargo run --release');
     expect(container.textContent).toContain(
-      'Finished `release` profile [optimized]'
+      'Running `target/release/open-drop-desktop`'
     );
   });
 
@@ -52,20 +52,28 @@ describe('HomePage', () => {
     ).toHaveAttribute('href', 'https://github.com/hieudoanm/open.drop');
   });
 
-  it('renders the shelf preview with staged items', () => {
+  it('renders the desktop controller preview', () => {
     const { container } = render(<HomePage />);
-    expect(container.textContent).toContain('quarterly-report.pdf');
-    expect(container.textContent).toContain('Drop files here to stage them');
+    expect(container.textContent).toContain(
+      'OpenDrop — native desktop controller'
+    );
+    const img = container.querySelector('img');
+    expect(img).toHaveAttribute(
+      'alt',
+      expect.stringContaining('pairing QR code')
+    );
   });
 
   it('renders citation-friendly FAQ content and FAQ structured data', () => {
     const { container } = render(<HomePage />);
     expect(screen.getByText('What is OpenDrop?')).toBeInTheDocument();
     expect(
-      screen.getByText('Does OpenDrop upload my files?')
+      screen.getByText('Does OpenDrop upload my files to the cloud?')
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/native macOS drag-and-drop shelf written in Rust/)
+      screen.getByText(
+        /local-first file-transfer app for Linux, macOS and Windows/
+      )
     ).toBeInTheDocument();
 
     const scripts = [
@@ -79,10 +87,10 @@ describe('HomePage', () => {
     expect(jsonLd['@type']).toBe('FAQPage');
     expect(jsonLd.mainEntity).toHaveLength(5);
     expect(jsonLd.mainEntity.map((item) => item.name)).toContain(
-      'Is OpenDrop built with Electron or a webview?'
+      'Which platforms are supported?'
     );
     expect(jsonLd.mainEntity.map((item) => item.name)).toContain(
-      'What happens to shelf items when I quit?'
+      'How do I send files from a phone back to the computer?'
     );
   });
 

@@ -1,9 +1,9 @@
 # @open.drop/landing
 
 Next.js 16 static-export landing page for
-[open.drop](https://github.com/hieudoanm/open.drop) — native macOS drag-and-drop
-file shelf. Deployed to GitHub Pages at
-<https://hieudoanm.github.io/open.drop/>.
+[open.drop](https://github.com/hieudoanm/open.drop) — native drag-and-drop LAN
+file transfer for Linux, macOS, Windows and browser-based mobile clients.
+Deployed to GitHub Pages at <https://hieudoanm.github.io/open.drop/>.
 
 ```bash
 pnpm install

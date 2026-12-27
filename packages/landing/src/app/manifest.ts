@@ -6,7 +6,7 @@ export const dynamic = 'force-static';
 const BASE = '/open.drop';
 
 const manifest = (): MetadataRoute.Manifest => ({
-  name: `${SITE_NAME} — native macOS drag-and-drop file shelf`,
+  name: `${SITE_NAME} — drag-and-drop LAN file transfer`,
   short_name: SITE_NAME,
   description: SITE_DESCRIPTION,
   id: `${BASE}/`,

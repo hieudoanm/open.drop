@@ -1,8 +1,10 @@
 # OpenDrop
 
-OpenDrop is a native Rust drag-and-drop file shelf for macOS — park files
-mid-drag, navigate freely, and drop them where they belong. It is local-first
-and privacy-first: no accounts, analytics, cloud sync or telemetry upload.
+OpenDrop is a native Rust LAN file-transfer app for Linux, macOS and Windows.
+Drag files or folders onto the desktop window, scan a QR code from a phone,
+tablet or another computer, and transfer files over existing Wi-Fi. It is
+local-first and privacy-first: no accounts, cloud relay, analytics or
+telemetry upload.
 
 - Source: https://github.com/hieudoanm/open.drop
 - Site: https://hieudoanm.github.io/open.drop/
@@ -10,8 +12,11 @@ and privacy-first: no accounts, analytics, cloud sync or telemetry upload.
 
 ## Facts
 
-- Native Rust + Rune desktop app; no Electron, Tauri or webview shell.
-- Shelf contents persist across restarts.
+- Native Rust + Rune desktop controller; no Electron, Tauri or webview shell.
+- iOS, iPadOS, Android and other computers use the embedded browser UI.
+- Drag-and-drop copies files into the chosen shared folder and starts the
+  token-protected LAN server automatically when needed.
+- Uploads through the browser are written back to that same shared folder.
 - Install from source with `cargo run --release` in
   `packages/apps/desktop/rune`.
 - MIT licensed.

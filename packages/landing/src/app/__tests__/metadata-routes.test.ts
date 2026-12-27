@@ -54,7 +54,7 @@ describe('manifest', () => {
   it('describes the installable application with production scoped URLs', () => {
     const result = manifest();
     expect(result).toMatchObject({
-      name: 'OpenDrop — native macOS drag-and-drop file shelf',
+      name: 'OpenDrop — drag-and-drop LAN file transfer',
       short_name: 'OpenDrop',
       id: '/open.drop/',
       start_url: '/open.drop/',
@@ -97,8 +97,9 @@ describe('GEO text files', () => {
     const full = readFileSync('public/llms-full.txt', 'utf8');
     expect(full).toContain('## Direct answers');
     expect(full).toContain('### Does OpenDrop upload my files?');
-    expect(full).toContain('### What happens to shelf items when I quit?');
-    expect(full).toContain('No. OpenDrop is local-only.');
+    expect(full).toContain('### How does drag-and-drop transfer work?');
+    expect(full).toContain('### Is OpenDrop built with Electron or a webview?');
+    expect(full).toContain('No. Files travel directly');
     expect(full).toContain('cargo run --release');
   });
 

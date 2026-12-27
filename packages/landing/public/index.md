@@ -1,18 +1,30 @@
 # OpenDrop
 
-Native macOS drag-and-drop file shelf — park files mid-drag, navigate freely,
-and drop them where they belong.
+Native drag-and-drop LAN file transfer for Linux, macOS and Windows — drop
+files onto the desktop window, scan a QR code, and move files over existing
+Wi-Fi. iOS, iPadOS, Android and other computers join through the embedded
+browser UI.
 
 ## Features
 
-- **Drop shelf** — accepts files, folders and text mid-drag from any app.
-- **Drag out anywhere** — drop staged items into Finder, browsers or any drop
-  target.
-- **Batch staging** — collect, reorder and move items as a group.
-- **Persistent shelf** — contents survive restarts.
-- **Private by design** — local-only; no accounts, analytics or uploads.
+- **Drag-and-drop sharing** — drop files or folders onto the desktop app;
+  they are copied into the shared folder and become downloadable immediately.
+- **QR-code pairing** — the pairing link includes a random token and never
+  leaves your local network.
+- **Two-way transfer** — download files on other devices or upload back
+  through the browser into the desktop shared folder.
+- **No mobile app required** — phones and tablets use a browser; no App
+  Store or Play Store install is needed.
+- **Local-first privacy** — no accounts, cloud relay, analytics, telemetry
+  or internet dependency.
 
 ## Install
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/hieudoanm/open.drop/master/scripts/install.sh | bash
+```
+
+Or build from source:
 
 ```bash
 git clone https://github.com/hieudoanm/open.drop
@@ -24,20 +36,27 @@ cargo run --release
 
 ### What is OpenDrop?
 
-OpenDrop is a native macOS drag-and-drop shelf written in Rust. Park files
-mid-drag on the shelf, navigate freely, then drop them into the destination.
+OpenDrop is a local-first file-transfer app for Linux, macOS and Windows.
+Drag files onto the desktop window, scan the QR code from another device,
+and download them through a browser on the same Wi-Fi network.
 
 ### Does OpenDrop upload my files?
 
-No. OpenDrop is local-only. Staged items stay on the device, and the app has no
-accounts, analytics, cloud sync or telemetry upload.
+No. Files travel directly between devices over your LAN. OpenDrop has no
+cloud service, accounts, analytics or telemetry upload.
 
-### Is OpenDrop built with Electron or a webview?
+### How does drag-and-drop transfer work?
 
-No. The desktop app uses Rust with the native Rune UI framework. It does not
-embed Chromium, Electron, Tauri or another browser shell.
+Drop files or folders onto the desktop app. They are copied into the chosen
+shared folder, the transfer server starts automatically if needed, and paired
+devices can download them immediately.
 
-### What happens to shelf items when I quit?
+### How do I send files from a phone back to the computer?
 
-Shelf contents persist across restarts. Reopen the app and the staged items are
-still there until you drag them out or clear the shelf.
+Scan the QR code or open the pairing link, then use Upload in the browser UI.
+Uploaded files are written directly into the shared folder on the desktop.
+
+### Which platforms are supported?
+
+The native controller targets Linux, macOS and Windows. iOS, iPadOS, Android
+and other computers act as clients through the embedded browser UI.

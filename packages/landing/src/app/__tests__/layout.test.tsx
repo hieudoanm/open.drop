@@ -15,7 +15,7 @@ describe('RootLayout', () => {
 
     expect(html).toContain('page content');
     expect(html).toContain('OpenDrop');
-    expect(html).toContain('macOS drag-and-drop file shelf · MIT licensed');
+    expect(html).toContain('LAN file transfer · MIT licensed');
     expect(html).toContain('href="https://github.com/hieudoanm/open.drop"');
     expect(html).toContain('rel="describedby"');
     expect(html).toContain('href="/llms.txt"');
@@ -43,7 +43,7 @@ describe('RootLayout', () => {
     const app = jsonLd['@graph'].find(
       (node) => node['@type'] === 'SoftwareApplication'
     );
-    expect(app?.featureList).toContain('Local-only privacy-first operation');
+    expect(app?.featureList).toContain('LAN-only privacy-first operation');
   });
 
   it('exports complete search and social metadata', () => {
@@ -51,9 +51,7 @@ describe('RootLayout', () => {
       'https://hieudoanm.github.io/open.drop/'
     );
     expect(metadata.applicationName).toBe('OpenDrop');
-    expect(metadata.description).toContain(
-      'native Rust drag-and-drop file shelf'
-    );
+    expect(metadata.description).toContain('native Rust LAN file-transfer app');
     expect(metadata.openGraph).toMatchObject({ type: 'website' });
     expect(metadata.twitter).toMatchObject({ card: 'summary_large_image' });
     expect(metadata.robots).toMatchObject({ index: true, follow: true });
