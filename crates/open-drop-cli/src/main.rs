@@ -6,7 +6,7 @@ use open_drop_core::{ServerConfig, default_share_dir, generate_token, lan_ip, st
 
 #[derive(Parser)]
 #[command(
-    name = "open-drop",
+    name = "open-drop-server",
     about = "Transfer files between computers and phones over existing Wi-Fi"
 )]
 struct Args {
