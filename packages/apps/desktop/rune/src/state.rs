@@ -1,10 +1,11 @@
 use std::path::PathBuf;
 
 use open_drop_core::{ServerHandle, default_share_dir, generate_token};
-use rune::{Pixels, TextEdit};
+use rune::{AppHandle, Pixels, TextEdit};
 
 pub struct State {
     pub server: Option<ServerHandle>,
+    pub handle: Option<AppHandle<State>>,
     pub folder: TextEdit,
     pub port: TextEdit,
     pub token: TextEdit,
@@ -13,6 +14,9 @@ pub struct State {
     pub notice: String,
     pub error: String,
     pub readonly: bool,
+    pub drop_hover: bool,
+    pub importing: usize,
+    pub import_summary: String,
     pub theme: ThemeMode,
 }
 
@@ -68,9 +72,10 @@ impl State {
     pub fn new() -> Self {
         let folder = std::env::var("OPEN_DROP_DIR")
             .map(PathBuf::from)
-            .unwrap_or_else(default_share_dir);
+            .unwrap_or_else(|_| default_share_dir());
         Self {
             server: None,
+            handle: None,
             folder: TextEdit::new(folder.display().to_string()),
             port: TextEdit::new(std::env::var("OPEN_DROP_PORT").unwrap_or_else(|_| "8734".into())),
             token: TextEdit::new(
@@ -81,8 +86,16 @@ impl State {
             notice: "Choose a folder, then start sharing.".into(),
             error: String::new(),
             readonly: false,
+            drop_hover: false,
+            importing: 0,
+            import_summary: String::new(),
             theme: ThemeMode::from_env(),
         }
+    }
+
+    pub fn with_handle(mut self, handle: AppHandle<State>) -> Self {
+        self.handle = Some(handle);
+        self
     }
 
     pub fn running(&self) -> bool {

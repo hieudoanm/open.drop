@@ -7,6 +7,7 @@ use qrcode::QrCode;
 use rune::Pixels;
 
 use crate::state::State;
+use crate::transfer::{ImportReport, import_paths, summarize};
 
 pub fn qr_pixels(payload: &str) -> Result<Pixels, String> {
     let code = QrCode::new(payload.as_bytes()).map_err(|e| e.to_string())?;
@@ -92,6 +93,74 @@ pub fn toggle_server(s: &mut State) {
         Err(error) => {
             s.error = error;
         }
+    }
+}
+
+fn finish_import(s: &mut State, result: Result<ImportReport, String>, count: usize) {
+    s.importing = s.importing.saturating_sub(count);
+    match result {
+        Ok(report) => {
+            let mut summary = summarize(&report);
+            if !report.skipped.is_empty() {
+                summary.push_str(&format!("; skipped {}", report.skipped.len()));
+            }
+            s.import_summary = summary.clone();
+            if report.files > 0 || report.directories > 0 {
+                s.notice = format!("{summary}. Other devices can download it now.");
+                s.error.clear();
+            } else {
+                s.error = if report.skipped.is_empty() {
+                    "nothing new to share".into()
+                } else {
+                    format!("skipped {}", report.skipped.join(", "))
+                };
+            }
+        }
+        Err(error) => {
+            s.error = error;
+        }
+    }
+}
+
+/// Copy dropped files/folders into the active shared folder. Dropping while
+/// stopped starts sharing first, so the gesture itself completes the transfer
+/// setup instead of requiring a separate button press.
+pub fn drop_files(s: &mut State, paths: &[PathBuf]) {
+    if paths.is_empty() {
+        return;
+    }
+    if !s.running() {
+        toggle_server(s);
+    }
+    let Some(server) = &s.server else {
+        if s.error.is_empty() {
+            s.error = "start sharing before dropping files".into();
+        }
+        return;
+    };
+    let root = server.root().to_path_buf();
+    let count = paths.len();
+    let paths = paths.to_vec();
+    s.importing += count;
+    s.notice = format!(
+        "Copying {} item{} into the shared folder…",
+        count,
+        if count == 1 { "" } else { "s" }
+    );
+    if let Some(handle) = s.handle.clone() {
+        let _ = rune::task::spawn_background("opendrop import", move || {
+            let result = import_paths(&root, &paths);
+            handle.update_if(move |s, tx| {
+                finish_import(s, result, count);
+                tx.instant();
+                true
+            });
+        });
+    } else {
+        // Headless/unit-test states have no app handle; run synchronously there
+        // rather than silently dropping the user's files.
+        let result = import_paths(&root, &paths);
+        finish_import(s, result, count);
     }
 }
 

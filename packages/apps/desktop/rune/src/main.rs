@@ -19,12 +19,13 @@ fn poll(s: &mut State, _: f64, tx: &mut rune::Tx) -> bool {
 fn main() {
     let spec = AppSpec {
         poll: Some(poll),
-        min_size: Some((760.0, 520.0)),
-        ..AppSpec::without_init("OpenDrop", (980.0, 680.0), view_fn)
+        min_size: Some((760.0, 600.0)),
+        ..AppSpec::without_init("OpenDrop", (980.0, 740.0), view_fn)
     };
     let app = App::new(spec);
+    let handle = app.handle();
     app.init(move || {
-        let mut state = State::new();
+        let mut state = State::new().with_handle(handle);
         if std::env::var_os("OPEN_DROP_AUTOSTART").is_some() {
             open_drop_rune::control::toggle_server(&mut state);
         }
