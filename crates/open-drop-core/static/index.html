@@ -397,6 +397,39 @@
       });
     }
 
+    async function readEntryFiles(entry, prefix = '') {
+      if (entry.isFile) {
+        const file = await new Promise((resolve, reject) => entry.file(resolve, reject));
+        return [{ file, relative: `${prefix}${file.name}` }];
+      }
+      if (!entry.isDirectory) return [];
+      const reader = entry.createReader();
+      const children = [];
+      while (true) {
+        const batch = await new Promise((resolve, reject) => reader.readEntries(resolve, reject));
+        if (!batch.length) break;
+        children.push(...batch);
+      }
+      const nested = [];
+      for (const child of children) {
+        nested.push(...await readEntryFiles(child, `${prefix}${entry.name}/`));
+      }
+      return nested;
+    }
+
+    async function droppedFiles(dataTransfer) {
+      const entries = [...dataTransfer.items]
+        .map((item) => item.webkitGetAsEntry ? item.webkitGetAsEntry() : null)
+        .filter(Boolean);
+      if (!entries.length) return [...dataTransfer.files];
+      const files = [];
+      for (const entry of entries) {
+        try { files.push(...await readEntryFiles(entry)); }
+        catch { toast(`Could not read ${entry.name}`); }
+      }
+      return files;
+    }
+
     async function uploadFiles(files) {
       if (readonly) { toast('This OpenDrop server is read-only'); return; }
       const queue = [...files];
@@ -404,8 +437,9 @@
       let failed = 0;
       const workers = Array.from({ length: Math.min(3, queue.length) }, async () => {
         while (queue.length) {
-          const file = queue.shift();
-          const relative = file.webkitRelativePath || file.name;
+          const item = queue.shift();
+          const file = item.file || item;
+          const relative = item.relative || file.webkitRelativePath || file.name;
           try { await uploadOne(file, relative); }
           catch (error) { failed += 1; toast(error.message); }
         }
@@ -450,7 +484,7 @@
     ['dragleave', 'drop'].forEach((name) => drop.addEventListener(name, (event) => {
       event.preventDefault(); drop.classList.remove('over');
     }));
-    drop.addEventListener('drop', (event) => uploadFiles(event.dataTransfer.files));
+    drop.addEventListener('drop', async (event) => uploadFiles(await droppedFiles(event.dataTransfer)));
     document.addEventListener('dragover', (event) => event.preventDefault());
     document.addEventListener('drop', (event) => event.preventDefault());
 
