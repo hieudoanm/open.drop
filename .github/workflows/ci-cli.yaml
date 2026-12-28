@@ -73,12 +73,14 @@ jobs:
       - name: Install Linux cross linker
         if: runner.os == 'Linux' && matrix.target == 'aarch64-unknown-linux-gnu'
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gcc-aarch64-linux-gnu libc6-dev-arm64-cross
+      - name: Install Rust target ${{ matrix.target }}
+        if: matrix.target != ''
+        run: ovm component add --target "${{ matrix.target }}"
       - name: Build open-drop-server
         shell: bash
         env:
           CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: aarch64-linux-gnu-gcc
         run: |
-          rustup target add ${{ matrix.target }}
           cargo build --release --locked -p open-drop-cli --target ${{ matrix.target }}
       - name: Stage artifact
         shell: bash
