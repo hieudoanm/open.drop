@@ -32,12 +32,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
-      - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
+      - name: Set up runtimes via ovm
+        uses: hieudoanm/open.version.manager@master
         with:
-          components: clippy, rustfmt
-      - name: Cache cargo
-        uses: Swatinem/rust-cache@v2.9.3
+          install: 'rust'
       - name: Check formatting
         run: cargo fmt --all -- --check
       - name: Clippy
@@ -68,12 +66,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
-      - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-      - name: Cache cargo
-        uses: Swatinem/rust-cache@v2.9.3
+      - name: Set up runtimes via ovm
+        uses: hieudoanm/open.version.manager@master
         with:
-          key: ${{ matrix.target }}
+          install: 'rust'
       - name: Install Linux cross linker
         if: runner.os == 'Linux' && matrix.target == 'aarch64-unknown-linux-gnu'
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gcc-aarch64-linux-gnu libc6-dev-arm64-cross
