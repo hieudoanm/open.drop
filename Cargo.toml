@@ -1,4 +1,4 @@
 [workspace]
 resolver = "2"
 members = ["crates/*"]
-exclude = ["packages/apps/desktop/rune"]
+exclude = ["packages/apps/cross/rune"]

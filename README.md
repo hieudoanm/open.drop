@@ -25,7 +25,7 @@ The pairing URL contains a random token. Treat it like a password and use OpenDr
 
 | Desktop controller — sharing | Desktop controller — stopped |
 | --- | --- |
-| <picture><source media="(prefers-color-scheme: dark)" srcset="packages/apps/desktop/rune/e2e/screenshots/dark/01-sharing.png"><img alt="OpenDrop desktop controller sharing files with pairing QR code" src="packages/apps/desktop/rune/e2e/screenshots/light/01-sharing.png"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="packages/apps/desktop/rune/e2e/screenshots/dark/00-stopped.png"><img alt="OpenDrop desktop controller with sharing stopped" src="packages/apps/desktop/rune/e2e/screenshots/light/00-stopped.png"></picture> |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="packages/apps/cross/rune/e2e/screenshots/dark/01-sharing.png"><img alt="OpenDrop desktop controller sharing files with pairing QR code" src="packages/apps/cross/rune/e2e/screenshots/light/01-sharing.png"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="packages/apps/cross/rune/e2e/screenshots/dark/00-stopped.png"><img alt="OpenDrop desktop controller with sharing stopped" src="packages/apps/cross/rune/e2e/screenshots/light/00-stopped.png"></picture> |
 
 | Landing — home | Landing — downloads |
 | --- | --- |
@@ -85,7 +85,7 @@ Set `OPEN_DROP_LOG=/path/to/open-drop.log` or use the CLI's `--log-file` flag to
 ### Desktop controller
 
 ```bash
-cd packages/apps/desktop/rune
+cd packages/apps/cross/rune
 cargo run
 ```
 
@@ -126,7 +126,7 @@ crates/
   open-drop-core/       # shared local-first transfer server and browser UI
   open-drop-cli/        # thin open-drop-server command-line shell
 packages/
-  apps/desktop/rune/    # native Rust/Rune controller (binary: open-drop-desktop)
+  apps/cross/rune/    # native Rust/Rune controller (binary: open-drop-desktop)
   landing/              # Next.js static site
 assets/                 # canonical branding SVGs and generated PNGs
 docs/                   # numbered product/engineering specification

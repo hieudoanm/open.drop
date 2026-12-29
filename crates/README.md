@@ -2,7 +2,7 @@
 
 Shared Rust libraries and the command-line server, members of the root Cargo
 workspace (`members = ["crates/*"]`). The Rune desktop controller under
-`packages/apps/desktop/rune` is deliberately **excluded** — it pins the Rune
+`packages/apps/cross/rune` is deliberately **excluded** — it pins the Rune
 framework by git revision and carries its own lockfile.
 
 | Crate                               | Kind                        | Purpose                                                                                             |

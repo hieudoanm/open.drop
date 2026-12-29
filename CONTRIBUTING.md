@@ -5,7 +5,7 @@
 ```bash
 pnpm install        # installs workspace deps + husky hooks
 cargo build         # workspace core/CLI
-cd packages/apps/desktop/rune && cargo build  # standalone Rune app
+cd packages/apps/cross/rune && cargo build  # standalone Rune app
 ```
 
 ## Workflow
@@ -20,6 +20,6 @@ cd packages/apps/desktop/rune && cargo build  # standalone Rune app
 - Workspace: `cargo fmt --all -- --check`,
   `cargo clippy --workspace --all-targets -- -D warnings`, `cargo test --workspace`.
 - Desktop: `cargo fmt -- --check`, `cargo clippy --all-targets -- -D warnings`,
-  `cargo test` in `packages/apps/desktop/rune`.
+  `cargo test` in `packages/apps/cross/rune`.
 - Landing: `pnpm --filter @open.drop/landing lint` / `typecheck` /
   `test:coverage` / `build`.

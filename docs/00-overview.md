@@ -18,7 +18,7 @@ or from phones, tablets and other computers on the same Wi-Fi.
 
 - `crates/open-drop-core` — shared transfer server and embedded browser UI.
 - `crates/open-drop-cli` — `open-drop-server` terminal shell.
-- `packages/apps/desktop/rune` — native Rust/Rune desktop controller.
+- `packages/apps/cross/rune` — native Rust/Rune desktop controller.
 - `packages/landing` — static marketing/docs site on GitHub Pages.
 
 ## Product principles

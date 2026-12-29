@@ -34,7 +34,7 @@ describe('HomePage', () => {
       'git clone https://github.com/hieudoanm/open.drop'
     );
     expect(container.textContent).toContain(
-      'cd open.drop/packages/apps/desktop/rune'
+      'cd open.drop/packages/apps/cross/rune'
     );
     expect(container.textContent).toContain('cargo run --release');
     expect(container.textContent).toContain(

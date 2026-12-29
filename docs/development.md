@@ -20,7 +20,7 @@ cargo run -p open-drop-cli -- --port 0
 ## Rune desktop controller
 
 ```bash
-cd packages/apps/desktop/rune
+cd packages/apps/cross/rune
 cargo fmt -- --check
 cargo clippy --all-targets -- -D warnings
 cargo test

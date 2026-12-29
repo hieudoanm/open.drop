@@ -8,7 +8,7 @@ Rust/Rune desktop controller and a Next.js static landing site.
 - `crates/open-drop-core/` — transfer engine, token-protected HTTP API and
   embedded browser UI. All protocol/storage/security logic belongs here.
 - `crates/open-drop-cli/` — thin `open-drop-server` command-line shell.
-- `packages/apps/desktop/rune/` — standalone Rust/Rune controller
+- `packages/apps/cross/rune/` — standalone Rust/Rune controller
   (`open-drop-desktop`), outside the root Cargo workspace with its own lockfile.
 - `packages/landing/` — Next.js 16 static-export landing site.
 - `assets/` — canonical branding SVGs and generated PNGs.
@@ -25,7 +25,7 @@ cargo test --workspace
 cargo run -p open-drop-cli -- --port 0
 
 # Desktop controller
-cd packages/apps/desktop/rune
+cd packages/apps/cross/rune
 cargo fmt -- --check
 cargo clippy --all-targets -- -D warnings
 cargo test
@@ -66,5 +66,5 @@ make assets
 
 Before finishing changes, run the workspace Rust checks, the standalone Rune
 checks, and landing lint/typecheck/test/build. If the Rune UI changes, rebuild
-and regenerate `packages/apps/desktop/rune/e2e/screenshots/` with
+and regenerate `packages/apps/cross/rune/e2e/screenshots/` with
 `python3 e2e/capture.py`.

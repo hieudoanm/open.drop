@@ -33,7 +33,7 @@ focus on compilation, formatting and clippy because the shell is thin.
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
-(cd packages/apps/desktop/rune && cargo fmt -- --check && cargo clippy --all-targets -- -D warnings && cargo test)
+(cd packages/apps/cross/rune && cargo fmt -- --check && cargo clippy --all-targets -- -D warnings && cargo test)
 pnpm --filter @open.drop/landing lint
 pnpm --filter @open.drop/landing typecheck
 pnpm --filter @open.drop/landing test:coverage

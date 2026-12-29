@@ -1,4 +1,4 @@
-# packages/apps/desktop — OpenDrop desktop clients
+# packages/apps/cross — OpenDrop desktop clients
 
 Desktop implementations of the OpenDrop controller. Each subdirectory is a
 standalone native app sharing one job: host the LAN transfer server from

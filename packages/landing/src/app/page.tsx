@@ -78,7 +78,7 @@ const INSTALL_LINES = [
   '$ curl -fsSL https://raw.githubusercontent.com/hieudoanm/open.drop/master/scripts/install.sh | bash',
   '# or build the native controller from source',
   '$ git clone https://github.com/hieudoanm/open.drop',
-  '$ cd open.drop/packages/apps/desktop/rune',
+  '$ cd open.drop/packages/apps/cross/rune',
   '$ cargo run --release',
   '    Running `target/release/open-drop-desktop`',
 ];

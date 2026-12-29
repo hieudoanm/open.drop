@@ -28,7 +28,7 @@ Or build from source:
 
 ```bash
 git clone https://github.com/hieudoanm/open.drop
-cd open.drop/packages/apps/desktop/rune
+cd open.drop/packages/apps/cross/rune
 cargo run --release
 ```
 

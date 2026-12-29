@@ -18,5 +18,5 @@ telemetry upload.
   token-protected LAN server automatically when needed.
 - Uploads through the browser are written back to that same shared folder.
 - Install from source with `cargo run --release` in
-  `packages/apps/desktop/rune`.
+  `packages/apps/cross/rune`.
 - MIT licensed.

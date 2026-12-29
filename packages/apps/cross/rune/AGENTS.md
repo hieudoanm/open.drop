@@ -1,4 +1,4 @@
-# AGENTS.md — packages/apps/desktop/rune
+# AGENTS.md — packages/apps/cross/rune
 
 Native Rust/Rune controller for the OpenDrop LAN file-transfer server. Package
 `open-drop-rune`; binary `open-drop-desktop`.
