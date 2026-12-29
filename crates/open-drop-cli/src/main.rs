@@ -1,3 +1,5 @@
+mod figlet;
+
 use std::net::IpAddr;
 use std::path::PathBuf;
 
@@ -39,6 +41,7 @@ struct Args {
 }
 
 fn main() {
+    eprintln!("{}", figlet::self_banner());
     let args = Args::parse();
     let token = args.token.unwrap_or_else(generate_token);
     if token.len() < 8 {
