@@ -1,8 +1,7 @@
-# Release
+# OpenDrop — latest build
 
-Releases are cut from `master` with `scripts/release.sh`, which dispatches the
-`ci-release.yaml` workflow for a tag (default: rolling `latest`). The release
-collects successful artifacts from both build workflows:
+The rolling [`latest`](https://github.com/hieudoanm/open.drop/releases/tag/latest)
+release carries artifacts from both build workflows:
 
 - `ci-rune.yaml` — macOS `.app`/DMG artifacts for Apple Silicon and Intel,
   Windows desktop executables for x86_64 and ARM64, and the x86_64 Linux

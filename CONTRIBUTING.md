@@ -23,3 +23,7 @@ cd packages/apps/cross/rune && cargo build  # standalone Rune app
   `cargo test` in `packages/apps/cross/rune`.
 - Landing: `pnpm --filter @open.drop/landing lint` / `typecheck` /
   `test:coverage` / `build`.
+
+## Releasing
+
+`scripts/release.sh` dispatches `ci-release.yaml` for a tag (default: rolling `latest`), collecting artifacts from `ci-rune.yaml` and `ci-cli.yaml`.

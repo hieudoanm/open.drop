@@ -80,59 +80,6 @@ Default locations:
 
 Set `OPEN_DROP_LOG=/path/to/open-drop.log` or use the CLI's `--log-file` flag to choose another location. The desktop Server card also shows the active path.
 
-## Build from source
-
-### Desktop controller
-
-```bash
-cd packages/apps/cross/rune
-cargo run
-```
-
-Checks:
-
-```bash
-cargo fmt -- --check
-cargo clippy --all-targets -- -D warnings
-cargo test
-```
-
-Screenshots:
-
-```bash
-cargo build
-python3 e2e/capture.py
-```
-
-### CLI and shared core
-
-```bash
-cargo run -p open-drop-cli -- --port 0
-cargo test --workspace
-cargo clippy --workspace --all-targets -- -D warnings
-```
-
-### Landing site
-
-```bash
-pnpm install
-pnpm --filter @open.drop/landing dev
-```
-
-## Repository layout
-
-```text
-crates/
-  open-drop-core/       # shared local-first transfer server and browser UI
-  open-drop-cli/        # thin open-drop-server command-line shell
-packages/
-  apps/cross/rune/    # native Rust/Rune controller (binary: open-drop-desktop)
-  landing/              # Next.js static site
-assets/                 # canonical branding SVGs and generated PNGs
-docs/                   # numbered product/engineering specification
-scripts/                # install, local-install and release helpers
-```
-
 ## License
 
 [MIT](LICENSE)
